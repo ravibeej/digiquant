@@ -1,0 +1,2 @@
+# Cloudflare Pages SPA fallback (existing static files in dist/ always take priority)
+/*  /index.html  200

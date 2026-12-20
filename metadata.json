@@ -1,0 +1,6 @@
+{
+  "name": "CALCULIX - Smart Calculator Platform",
+  "description": "Production-ready, ultra-premium calculator platform for finance, business, math, health, conversion, and everyday utilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
