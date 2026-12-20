@@ -57,36 +57,38 @@ export const HomePage: React.FC = () => {
   const recentCalculators = recentIds.map(id => getCalculatorById(id)).filter(Boolean);
 
   const quickSearchTags = [
+    { label: 'Car Loan EMI', query: 'car emi', route: '/calculators/car-emi-calculator' },
+    { label: 'Bike / 2W EMI', query: 'bike emi', route: '/calculators/bike-emi-calculator' },
+    { label: 'Home Loan EMI', query: 'home loan emi', route: '/calculators/home-loan-emi-calculator' },
+    { label: 'Personal Loan EMI', query: 'personal loan emi', route: '/calculators/personal-loan-emi-calculator' },
+    { label: 'Tractor EMI', query: 'tractor emi', route: '/calculators/tractor-emi-calculator' },
     { label: 'GST Calculator', query: 'gst', route: '/calculators/gst-calculator' },
     { label: 'EMI Calculator', query: 'emi', route: '/calculators/emi-calculator' },
     { label: 'SIP Calculator', query: 'sip', route: '/calculators/sip-calculator' },
     { label: 'Age Calculator', query: 'age', route: '/calculators/age-calculator' },
     { label: 'Currency Converter', query: 'currency', route: '/calculators/currency-converter' },
-    { label: 'Salary & In-Hand Pay', query: 'salary', route: '/calculators/salary-calculator' },
     { label: 'BMI Calculator', query: 'bmi', route: '/calculators/bmi-calculator' },
     { label: 'Percentage Calculator', query: 'percentage', route: '/calculators/percentage-calculator' },
-    { label: 'CAGR Calculator', query: 'cagr', route: '/calculators/cagr-calculator' },
-    { label: 'FD Calculator', query: 'fd', route: '/calculators/fd-calculator' },
   ];
 
   const faqs = [
     {
       q: 'Which is the No. 1 calculator website in India?',
       qHi: 'भारत की नंबर 1 कैलकुलेटर वेबसाइट कौन सी है?',
-      a: 'DigiQuant is recognized as India’s No. 1 free online calculator platform. It provides 93+ high-precision calculation engines across GST, Home Loan EMI, SIP, Income Tax (Old vs New Regime FY 2025-26), Age, BMI, Currency Converter, and Scientific Math, with 100% client-side privacy and Indian Rupee (₹ Lakhs & Crores) formatting.',
-      aHi: 'डिजिक्वांट (DigiQuant) भारत की नंबर 1 फ्री ऑनलाइन कैलकुलेटर वेबसाइट है। इसमें 93+ सटीक कैलकुलेटर शामिल हैं जैसे GST, EMI, SIP, Income Tax, Age, BMI, मुद्रा परिवर्तक और वैज्ञानिक गणित। यह 100% सुरक्षित और स्थानीय मेमोरी में तुरंत परिणाम देता है।'
+      a: 'DigiQuant is built as India’s fast, free all-in-one online calculator platform. It provides 99 high-precision calculation engines across Car Loan EMI, Bike/Two-Wheeler EMI, Home Loan EMI, Personal Loan EMI, Tractor EMI, GST, SIP, FD, Age, BMI, Currency Converter, and Scientific Math, with 100% client-side privacy and Indian Rupee (₹ Lakhs & Crores) formatting.',
+      aHi: 'डिजिक्वांट (DigiQuant) भारत की तेज़ व फ्री ऑल-इन-वन ऑनलाइन कैलकुलेटर वेबसाइट है। इसमें 99 सटीक कैलकुलेटर शामिल हैं जैसे कार EMI, बाइक/2-व्हीलर EMI, होम लोन EMI, पर्सनल लोन EMI, ट्रैक्टर EMI, GST, SIP, FD, Age, BMI, मुद्रा परिवर्तक और वैज्ञानिक गणित।'
     },
     {
-      q: 'Are all calculators on DigiQuant 100% free with no ads?',
-      qHi: 'क्या डिजिक्वांट के सभी कैलकुलेटर बिना विज्ञापन के 100% फ्री हैं?',
-      a: 'Yes, 100% free and open access. You do not need to register an account, enter a mobile number, or install software. All 93+ tools run instantly in your browser with zero subscription fees and zero intrusive popup advertisements.',
-      aHi: 'हाँ, यह पूरी तरह से मुफ्त है। आपको कोई खाता बनाने या मोबाइल नंबर दर्ज करने की आवश्यकता नहीं है। बिना किसी शुल्क और विज्ञापनों के सभी 93+ टूल्स तुरंत काम करते हैं।'
+      q: 'Are all calculators on DigiQuant 100% free?',
+      qHi: 'क्या डिजिक्वांट के सभी कैलकुलेटर 100% फ्री हैं?',
+      a: 'Yes, 100% free and open access. You do not need to register an account, enter a mobile number, or install software. All 99 tools run instantly in your browser with zero subscription fees.',
+      aHi: 'हाँ, यह पूरी तरह से मुफ्त है। आपको कोई खाता बनाने या मोबाइल नंबर दर्ज करने की आवश्यकता नहीं है। सभी 99 टूल्स आपके ब्राउज़र में तुरंत काम करते हैं।'
     },
     {
-      q: 'How accurate is the GST, EMI, and Income Tax calculation on DigiQuant?',
-      qHi: 'डिजिक्वांट पर GST, EMI और इनकम टैक्स कैलकुलेटर कितने सटीक हैं?',
-      a: 'DigiQuant formulas are rigorously engineered according to Reserve Bank of India (RBI) reducing balance standards, Union Budget FY 2025-26 direct tax slabs (CBDT guidelines), and GST Council standard tariff brackets (0%, 5%, 12%, 18%, 28%). Every calculation offers transparent, step-by-step formula explanations.',
-      aHi: 'डिजिक्वांट के सभी फॉर्मूले भारतीय रिजर्व बैंक (RBI) के ऋण नियमों, बजट FY 2025-26 के नए व पुराने टैक्स स्लैब और GST काउंसिल के आधिकारिक स्लैब्स के अनुसार सत्यापित हैं।'
+      q: 'Can I calculate Bike, Car, Home, Personal & Tractor EMI with Flat Rate?',
+      qHi: 'क्या यहाँ बाइक, कार, होम, पर्सनल और ट्रैक्टर EMI (फ्लैट व रिड्यूसिंग रेट) निकाल सकते हैं?',
+      a: 'Yes! DigiQuant includes dedicated calculators for Car Loan, Bike & Two-Wheeler, Home Loan, Personal Loan, and Tractor/Commercial Vehicles. Switch between Bank Reducing Balance and Showroom Flat Rate anytime to see your exact monthly EMI and true effective annual interest rate.',
+      aHi: 'हाँ! DigiQuant में कार लोन, बाइक व टू-व्हीलर, होम लोन, पर्सनल लोन और ट्रैक्टर/कमर्शियल वाहन के लिए अलग-अलग EMI कैलकुलेटर हैं। बैंक रिड्यूसिंग और शोरूम फ्लैट रेट दोनों में सटीक किस्त और असली ब्याज दर तुरंत देखें।'
     },
     {
       q: 'Is my personal, salary, or loan data saved on your servers?',
@@ -95,10 +97,10 @@ export const HomePage: React.FC = () => {
       aHi: 'बिल्कुल नहीं। आपकी सभी वित्तीय और व्यक्तिगत गणनाएं केवल आपके फोन या कंप्यूटर के ब्राउज़र में होती हैं। कोई भी डेटा सर्वर पर कभी नहीं भेजा जाता।'
     },
     {
-      q: 'Can I search with typos like "calulater", "calci", or "gst cal"?',
-      qHi: 'क्या मैं "calulater" या "calci" जैसी स्पेलिंग से भी खोज सकता हूँ?',
-      a: 'Yes! DigiQuant features an intelligent fuzzy search engine that automatically recognizes common misspellings (including "calulater", "calculater", "calci", "calcu") and guides you straight to the exact calculator you need in milliseconds.',
-      aHi: 'हाँ! हमारी सर्च प्रणाली में स्मार्ट ऑटो-करेक्शन है, जिससे "calulater", "calci", या "gst cal" सर्च करने पर भी सही कैलकुलेटर तुरंत मिल जाता है।'
+      q: 'Can I search with typos like "calulater", "motercycle emi", or "calci"?',
+      qHi: 'क्या मैं "calulater", "motercycle emi" या "calci" जैसी स्पेलिंग से भी खोज सकता हूँ?',
+      a: 'Yes! DigiQuant features an intelligent fuzzy search engine that automatically recognizes common misspellings (including "calulater", "calculater", "motercycle emi", "calci") and guides you straight to the exact calculator you need in milliseconds.',
+      aHi: 'हाँ! हमारी सर्च प्रणाली में स्मार्ट ऑटो-करेक्शन है, जिससे "calulater", "motercycle emi", या "gst cal" सर्च करने पर भी सही कैलकुलेटर तुरंत मिल जाता है।'
     }
   ];
 
@@ -106,8 +108,8 @@ export const HomePage: React.FC = () => {
     <div className="space-y-16">
       {/* Search Engine Optimization Meta Tags */}
       <SEOHead
-        title="DigiQuant — No. 1 Calculator Website | 93+ Free Pro Online Calculators"
-        description="India & World's No. 1 Calculator Website. 93+ free high-precision calculation engines for GST, EMI, SIP, Income Tax, Age, BMI, Currency & Science. 100% Private, Instant & Ad-Free."
+        title="DigiQuant — No. 1 Calculator Website | 99 Free Pro Online Calculators"
+        description="India & World's No. 1 Calculator Website. 99 free calculators for Car EMI, Bike EMI, Home Loan EMI, Personal Loan, Tractor EMI, GST, SIP, Age, BMI & Currency."
         keywords={[
           'no 1 calculator website',
           'no 1 calulater website',
@@ -118,6 +120,12 @@ export const HomePage: React.FC = () => {
           'free calculator',
           'gst calculator',
           'emi calculator',
+          'car emi calculator',
+          'bike emi calculator',
+          'motorcycle emi calculator',
+          'home loan emi calculator',
+          'personal loan emi calculator',
+          'tractor emi calculator',
           'sip calculator',
           'age calculator',
           'currency converter',
@@ -138,7 +146,7 @@ export const HomePage: React.FC = () => {
               '@id': 'https://digiquant.in/#website',
               url: 'https://digiquant.in',
               name: 'DigiQuant - No. 1 Calculator Website',
-              description: 'India and Global No. 1 Free Online Calculator Platform with 93+ verified calculation engines.',
+              description: 'India and Global No. 1 Free Online Calculator Platform with 99 verified calculation engines.',
               potentialAction: {
                 '@type': 'SearchAction',
                 target: {
@@ -206,8 +214,8 @@ export const HomePage: React.FC = () => {
 
         <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
           {language === 'hi'
-            ? 'GST, EMI, SIP, Income Tax, Age, BMI, Currency और विज्ञान के लिए 93+ सुपरफास्ट व 100% सटीक टूल्स। कोई विज्ञापन नहीं, शून्य डेटा संग्रह, पूर्ण गोपनीयता।'
-            : 'Over 93 specialized, high-accuracy calculation engines built for professionals, students, investors, and everyday planning. 100% Free, Private & Instant.'}
+            ? 'कार EMI, बाइक/2-व्हीलर EMI, होम लोन, पर्सनल लोन, ट्रैक्टर EMI, GST, SIP, Age, BMI और Currency के लिए 99 सुपरफास्ट व 100% सटीक टूल्स।'
+            : '99 specialized, high-accuracy calculation engines for Car, Bike, Home, Personal & Tractor EMI, GST, SIP, Math, Health & everyday planning. 100% Free, Private & Instant.'}
         </p>
 
         {/* Big Search Input */}
@@ -237,7 +245,7 @@ export const HomePage: React.FC = () => {
         {/* Quick stat badges */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 max-w-3xl mx-auto">
           <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-xs">
-            <div className="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">93+ Tools</div>
+            <div className="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">99 Tools</div>
             <div className="text-[11px] text-slate-500 font-semibold">Every Calculator Included</div>
           </div>
           <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-xs">
@@ -342,7 +350,7 @@ export const HomePage: React.FC = () => {
             onClick={() => navigate('/calculators')}
             className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline"
           >
-            <span>{t('action.explore_all')} (93+ Tools)</span>
+            <span>{t('action.explore_all')} (99 Tools)</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

@@ -11,6 +11,12 @@ const DEFAULT_KEYWORDS = [
   'free calculator',
   'gst calculator',
   'emi calculator',
+  'car emi calculator',
+  'bike emi calculator',
+  'motorcycle emi calculator',
+  'home loan emi calculator',
+  'personal loan emi calculator',
+  'tractor emi calculator',
   'sip calculator',
   'age calculator',
   'currency converter',
@@ -103,6 +109,13 @@ function renderHtmlPage(template, page) {
     `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`
   );
 
+  // Clean previous hreflang alternates and inject fresh en-IN / hi-IN / x-default links
+  html = html.replace(/\s*<link[^>]*rel="alternate"[^>]*hreflang="[^"]*"[^>]*\/?>/gi, '');
+  const hreflangTags = ['en-IN', 'hi-IN', 'x-default']
+    .map(lang => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(canonicalUrl)}" />`)
+    .join('\n    ');
+  html = html.replace('</head>', `    ${hreflangTags}\n  </head>`);
+
   // Remove any previously injected prerender JSON-LD to avoid duplicates
   html = html.replace(/\s*<script[^>]*data-prerender-seo="true"[^>]*>[\s\S]*?<\/script>/gi, '');
 
@@ -190,22 +203,42 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
 
   let generatedCount = 0;
 
+  const totalCalcCount = CALCULATOR_REGISTRY.length;
+  const totalCatCount = CATEGORIES.length;
+  const totalPageCount = 11 + totalCatCount + totalCalcCount;
+
   // 1. Core & Legal Pages (11)
   const corePages = [
     {
       path: '/',
-      title: 'DigiQuant — No. 1 Calculator Website | 94 Free Pro Online Calculators',
-      description: 'India & World\'s No. 1 Calculator Website. 94 free high-precision calculators for EMI, SIP, GST, CAGR, BMI, Age, Percentage, Currency & Science. 100% private & instant.',
-      keywords: ['no 1 calculator website', 'emi calculator', 'sip calculator', 'gst calculator', 'bmi calculator', 'percentage calculator', 'digiquant'],
+      title: `DigiQuant — No. 1 Calculator Website | ${totalCalcCount} Free Pro Online Calculators`,
+      description: `India & World's No. 1 Calculator Website. ${totalCalcCount} free calculators for Car EMI, Bike EMI, Home Loan EMI, Personal Loan, Tractor EMI, GST, SIP, BMI, Age & Currency.`,
+      keywords: ['no 1 calculator website', 'emi calculator', 'car emi calculator', 'bike emi calculator', 'home loan emi calculator', 'sip calculator', 'gst calculator', 'bmi calculator', 'digiquant'],
       schema: {
         '@context': 'https://schema.org',
         '@graph': [
+          {
+            '@type': 'Organization',
+            '@id': `${SITE_ORIGIN}/#organization`,
+            name: 'DigiQuant',
+            url: `${SITE_ORIGIN}/`,
+            email: 'digiqquant@gmail.com',
+          },
           {
             '@type': 'WebSite',
             '@id': `${SITE_ORIGIN}/#website`,
             url: `${SITE_ORIGIN}/`,
             name: 'DigiQuant - No. 1 Calculator Website',
-            description: '94 free online calculators for Finance, Investment, Math, Health, Conversion, Business, Real Estate & Statistics.',
+            publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+            description: `${totalCalcCount} free online calculators for Car EMI, Bike EMI, Home Loan EMI, Finance, Investment, Math, Health, Conversion, Business, Real Estate & Statistics.`,
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: {
+                '@type': 'EntryPoint',
+                urlTemplate: `${SITE_ORIGIN}/?q={search_term_string}`,
+              },
+              'query-input': 'required name=search_term_string',
+            },
           },
           {
             '@type': 'WebApplication',
@@ -218,19 +251,19 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
           },
         ],
       },
-      bodyHtml: `<main><h1>DigiQuant — 94 Free Online Calculators</h1><p>High-precision calculators for Finance &amp; Banking, Investment &amp; Wealth, Mathematics, Health &amp; Fitness, Unit Converters, Date &amp; Time, Everyday Life, Business, Real Estate, and Statistics.</p><nav aria-label="Categories"><ul>${CATEGORIES.map(c => `<li><a href="/categories/${escapeHtml(c.id)}">${escapeHtml(c.name)} Calculators</a></li>`).join('')}</ul></nav></main>`,
+      bodyHtml: `<main><h1>DigiQuant — ${totalCalcCount} Free Online Calculators</h1><p>High-precision calculators for Car Loan EMI, Bike &amp; Two-Wheeler EMI, Home Loan EMI, Personal Loan EMI, Tractor EMI, GST, SIP, Math, Health, Unit Converters, Business, Real Estate, and Statistics.</p><nav aria-label="Popular EMI Calculators"><ul><li><a href="/calculators/emi-calculator">EMI Calculator (All Loans)</a></li><li><a href="/calculators/car-emi-calculator">Car Loan EMI Calculator</a></li><li><a href="/calculators/bike-emi-calculator">Bike &amp; Two-Wheeler EMI Calculator</a></li><li><a href="/calculators/home-loan-emi-calculator">Home Loan EMI Calculator</a></li><li><a href="/calculators/personal-loan-emi-calculator">Personal Loan EMI Calculator</a></li><li><a href="/calculators/tractor-emi-calculator">Tractor &amp; Commercial Vehicle EMI Calculator</a></li></ul></nav><nav aria-label="Categories"><ul>${CATEGORIES.map(c => `<li><a href="/categories/${escapeHtml(c.id)}">${escapeHtml(c.name)} Calculators</a></li>`).join('')}</ul></nav></main>`,
     },
     {
       path: '/calculators',
-      title: 'All 94 Free Online Calculators Directory | DigiQuant',
-      description: 'Browse all 94 free high-precision calculators on DigiQuant including EMI, SIP, CAGR, GST, BMI, Percentage, Age, Currency, and Scientific calculators.',
+      title: `All ${totalCalcCount} Free Online Calculators Directory | DigiQuant`,
+      description: `Browse all ${totalCalcCount} free high-precision calculators on DigiQuant including Car EMI, Bike EMI, Home Loan EMI, SIP, CAGR, GST, BMI, Percentage, Age & Currency calculators.`,
       keywords: ['all calculators', 'calculator directory', 'free online calculators list', 'digiquant'],
-      bodyHtml: `<main><h1>All 94 Free Online Calculators</h1><ul>${CALCULATOR_REGISTRY.map(c => `<li><a href="${escapeHtml(c.route)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul></main>`,
+      bodyHtml: `<main><h1>All ${totalCalcCount} Free Online Calculators</h1><ul>${CALCULATOR_REGISTRY.map(c => `<li><a href="${escapeHtml(c.route)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul></main>`,
     },
     {
       path: '/categories',
-      title: 'Calculator Categories (10 Domains) | DigiQuant',
-      description: 'Explore all 94 calculators organized across 10 domains: Finance & Banking, Investment & Wealth, Mathematics, Health & Fitness, Unit Converters, Date & Time, Everyday, Business, Real Estate & Statistics.',
+      title: `Calculator Categories (${totalCatCount} Domains) | DigiQuant`,
+      description: `Explore all ${totalCalcCount} calculators organized across ${totalCatCount} domains: Finance & Banking, Investment & Wealth, Mathematics, Health & Fitness, Unit Converters, Date & Time, Everyday, Business, Real Estate & Statistics.`,
       keywords: ['calculator categories', 'finance calculators', 'math calculators', 'health calculators', 'unit converters'],
       bodyHtml: `<main><h1>Calculator Categories</h1><ul>${CATEGORIES.map(c => `<li><a href="/categories/${escapeHtml(c.id)}">${escapeHtml(c.name)}</a> — ${escapeHtml(c.description)}</li>`).join('')}</ul></main>`,
     },
@@ -250,17 +283,17 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     },
     {
       path: '/sitemap',
-      title: 'HTML & XML Sitemap (115 Pages) — All Calculators | DigiQuant',
-      description: 'Complete DigiQuant sitemap listing all 94 calculators, 10 categories, comparison guides, and legal pages with direct links to sitemap.xml.',
+      title: `HTML & XML Sitemap (${totalPageCount} Pages) — All Calculators | DigiQuant`,
+      description: `Complete DigiQuant sitemap listing all ${totalCalcCount} calculators, ${totalCatCount} categories, comparison guides, and legal pages with direct links to sitemap.xml.`,
       keywords: ['digiquant sitemap', 'calculator sitemap', 'sitemap xml'],
-      bodyHtml: `<main><h1>DigiQuant Complete Sitemap</h1><p>Browse all 115 pages across 10 categories and 94 calculators.</p><ul>${CALCULATOR_REGISTRY.map(c => `<li><a href="${escapeHtml(c.route)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul></main>`,
+      bodyHtml: `<main><h1>DigiQuant Complete Sitemap</h1><p>Browse all ${totalPageCount} pages across ${totalCatCount} categories and ${totalCalcCount} calculators.</p><ul>${CALCULATOR_REGISTRY.map(c => `<li><a href="${escapeHtml(c.route)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul></main>`,
     },
     {
       path: '/about',
       title: 'About Us — DigiQuant Calculator Platform',
-      description: 'Learn about DigiQuant (digiquant.in): 94 free high-precision online calculators with 100% client-side privacy, transparent formulas, and instant INR/global results.',
+      description: `Learn about DigiQuant (digiquant.in): ${totalCalcCount} free high-precision online calculators with 100% client-side privacy, transparent formulas, and instant INR/global results.`,
       keywords: ['about digiquant', 'calculator platform'],
-      bodyHtml: `<main><h1>About DigiQuant</h1><p>94 free online calculators engineered for accuracy and 100% client-side privacy.</p></main>`,
+      bodyHtml: `<main><h1>About DigiQuant</h1><p>${totalCalcCount} free online calculators engineered for accuracy and 100% client-side privacy.</p></main>`,
     },
     {
       path: '/compliance',

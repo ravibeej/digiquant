@@ -19,11 +19,16 @@ const DEFAULT_KEYWORDS = [
   'free calculator',
   'gst calculator',
   'emi calculator',
+  'car emi calculator',
+  'bike emi calculator',
+  'motorcycle emi calculator',
+  'home loan emi calculator',
+  'personal loan emi calculator',
+  'tractor emi calculator',
   'sip calculator',
   'age calculator',
   'currency converter',
   'percentage calculator',
-  'income tax calculator',
   'bmi calculator',
   'scientific calculator',
   'all in one calculator',
@@ -57,6 +62,9 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       element.setAttribute('content', content);
     };
 
+    const normalizedPath = canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '');
+    const canonicalUrl = `https://digiquant.in${normalizedPath}`;
+
     // 1. Meta Description
     setMetaTag('name', 'description', description);
 
@@ -74,7 +82,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('property', 'og:title', formattedTitle);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:site_name', 'DigiQuant - No. 1 Calculator Website');
-    setMetaTag('property', 'og:url', `${window.location.origin}${canonicalPath}`);
+    setMetaTag('property', 'og:url', canonicalUrl);
 
     // 5. Twitter Card Tags
     setMetaTag('name', 'twitter:card', 'summary_large_image');
@@ -88,7 +96,19 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       canonical.setAttribute('rel', 'canonical');
       document.head.appendChild(canonical);
     }
-    canonical.setAttribute('href', `${window.location.origin}${canonicalPath}`);
+    canonical.setAttribute('href', canonicalUrl);
+
+    // 7. Hreflang alternate tags for India English & Hindi discovery
+    ['en-IN', 'hi-IN', 'x-default'].forEach(lang => {
+      let alt = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+      if (!alt) {
+        alt = document.createElement('link');
+        alt.setAttribute('rel', 'alternate');
+        alt.setAttribute('hreflang', lang);
+        document.head.appendChild(alt);
+      }
+      alt.setAttribute('href', canonicalUrl);
+    });
   }, [title, description, canonicalPath, keywords, type]);
 
   return null;

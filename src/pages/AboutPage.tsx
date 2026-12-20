@@ -28,12 +28,12 @@ export const AboutPage: React.FC = () => {
     <LegalLayout
       currentTab="about"
       title="About DigiQuant"
-      subtitle="India's fast, privacy-first computational suite. 94 free calculators engineered for finance, investments, math, health, conversions, business, real estate, and statistics."
+      subtitle="India's fast, privacy-first computational suite. 99 free calculators engineered for finance, investments, math, health, conversions, business, real estate, and statistics."
       effectiveDate="Updated December 2026"
     >
       <SEOHead
         title="About Us - DigiQuant Calculator Platform"
-        description="Learn about DigiQuant (digiquant.in): 94 free high-precision online calculators with 100% client-side privacy, transparent formulas, and instant INR/global results."
+        description="Learn about DigiQuant (digiquant.in): 99 free high-precision online calculators with 100% client-side privacy, transparent formulas, and instant INR/global results."
         canonicalPath="/about"
       />
 
@@ -55,7 +55,7 @@ export const AboutPage: React.FC = () => {
       {/* Key Numbers Banner */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 py-2">
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-center">
-          <div className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">94</div>
+          <div className="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">99</div>
           <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1">Free Calculators</div>
         </div>
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-center">
@@ -173,7 +173,7 @@ export const AboutPage: React.FC = () => {
           Breadth of Computational Engines
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-          From everyday personal planning to advanced business and statistical analysis, DigiQuant organizes its 94 calculators across 10 specialized categories:
+          From everyday personal planning to advanced business and statistical analysis, DigiQuant organizes its 99 calculators across 10 specialized categories:
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {[

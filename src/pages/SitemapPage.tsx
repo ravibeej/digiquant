@@ -32,7 +32,7 @@ interface StaticLinkItem {
 
 const CORE_PAGES: StaticLinkItem[] = [
   { label: 'Home', labelHi: 'होम पेज', path: '/', description: 'DigiQuant main calculator hub & instant search' },
-  { label: 'All Calculators Directory', labelHi: 'सभी कैलकुलेटर', path: '/calculators', description: 'Complete searchable directory of all 94 calculators' },
+  { label: 'All Calculators Directory', labelHi: 'सभी कैलकुलेटर', path: '/calculators', description: 'Complete searchable directory of all 99 calculators' },
   { label: 'All Categories (10 Domains)', labelHi: 'सभी श्रेणियां', path: '/categories', description: 'Browse tools across 10 specialized domains' },
   { label: 'Calculator Comparison Hub', labelHi: 'कैलकुलेटर तुलना हब', path: '/compare', description: 'Side-by-side comparison of financial formulas' },
   { label: 'CAGR vs XIRR Comparison', labelHi: 'CAGR बनाम XIRR', path: '/compare/cagr-vs-xirr', description: 'Deep-dive guide comparing CAGR and XIRR returns' },
@@ -331,7 +331,7 @@ export const SitemapPage: React.FC = () => {
         </section>
       )}
 
-      {/* All 10 Categories & 94 Calculators */}
+      {/* All 10 Categories & 99 Calculators */}
       <section className="space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

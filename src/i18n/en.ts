@@ -3,7 +3,7 @@ import { TranslationDictionary } from '../types/i18n';
 export const en: TranslationDictionary = {
   // Navigation & Brand
   'app.name': 'DigiQuant',
-  'app.tagline': 'No. 1 Calculator Website | 93+ Free Pro Engines',
+  'app.tagline': 'No. 1 Calculator Website | 99 Free Pro Engines',
   'nav.home': 'Home',
   'nav.calculators': 'All Calculators',
   'nav.categories': 'Categories',
@@ -30,19 +30,19 @@ export const en: TranslationDictionary = {
   'action.compare': 'Compare',
 
   // Search
-  'search.placeholder': 'Search 93+ calculators (e.g. EMI, SIP, BMI, Percentage, GST, Age, Currency)...',
+  'search.placeholder': 'Search 99 calculators (e.g. Car EMI, Bike EMI, Home Loan, SIP, GST, BMI)...',
   'search.title': 'Search Calculators',
   'search.no_results': 'No calculators found matching',
   'search.recent': 'Recently Searched',
   'search.popular': 'Popular Calculators',
 
   // Sections
-  'home.hero.title': 'No. 1 Calculator Website: 93+ Free Smart Calculation Engines',
-  'home.hero.subtitle': 'India & World\'s premier high-precision calculation suite for Finance, Tax, Math, Health, Business & Everyday Life. 100% Free, Private & Instant.',
+  'home.hero.title': 'No. 1 Calculator Website: 99 Free Smart Calculation Engines',
+  'home.hero.subtitle': 'India & World\'s premier high-precision calculation suite for Car/Bike/Home EMI, GST, SIP, Math, Health & Everyday Life. 100% Free, Private & Instant.',
   'home.popular_title': 'Most Popular Calculators',
   'home.categories_title': 'Browse by Category',
   'home.featured_title': 'Featured Financial Planning Tools',
-  'home.stats.tools': '93+ Verified Calculators',
+  'home.stats.tools': '99 Verified Calculators',
   'home.stats.categories': '10 Specializations',
   'home.stats.privacy': '100% Client-Side Privacy',
   'home.stats.accuracy': 'Pro-Grade Precision',

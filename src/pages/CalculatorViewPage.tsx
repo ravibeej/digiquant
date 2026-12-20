@@ -89,6 +89,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
   const [num5, setNum5] = useState<number>(0);
   const [str1, setStr1] = useState<string>('exclusive');
   const [str2, setStr2] = useState<string>('years');
+  const [str3, setStr3] = useState<string>('loss');
   const [date1, setDate1] = useState<string>(() => new Date(Date.now() - 365 * 25 * 24 * 3600 * 1000).toISOString().split('T')[0]);
   const [date2, setDate2] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [mathExpression, setMathExpression] = useState<string>('25 * (40 + 60) / 2');
@@ -99,20 +100,84 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
     if (calculator.id === 'bmi-calculator') {
       setNum1(175); // cm
       setNum2(70); // kg
+      setNum3(5); // ft
+      setNum4(9); // in
+      setStr1('cm'); // height unit
+    } else if (calculator.id === 'bmr-calculator' || calculator.id === 'calorie-calculator') {
+      setNum1(28); // age
+      setNum2(172); // height cm
+      setNum3(70); // weight kg
+      setStr1('male'); // gender
+      setStr2('moderate'); // activity
+      setStr3('loss'); // goal
     } else if (calculator.id === 'sip-calculator') {
       setNum1(5000); // monthly
       setNum2(12); // return %
       setNum3(10); // years
-      setNum4(0); // step up
+      setNum4(0); // step up %
     } else if (calculator.id === 'lumpsum-calculator') {
       setNum1(100000);
       setNum2(12);
       setNum3(10);
-    } else if (calculator.id === 'emi-calculator' || calculator.id === 'loan-calculator') {
-      setNum1(1000000);
-      setNum2(8.5);
-      setNum3(15);
-      setStr2('years');
+    } else if (
+      calculator.id === 'emi-calculator' ||
+      calculator.id === 'car-emi-calculator' ||
+      calculator.id === 'bike-emi-calculator' ||
+      calculator.id === 'home-loan-emi-calculator' ||
+      calculator.id === 'personal-loan-emi-calculator' ||
+      calculator.id === 'tractor-emi-calculator' ||
+      calculator.id === 'loan-calculator' ||
+      calculator.id === 'auto-loan-calculator' ||
+      calculator.id === 'mortgage-calculator'
+    ) {
+      if (calculator.id === 'bike-emi-calculator') {
+        setNum1(100000);
+        setNum2(10);
+        setNum3(24);
+        setStr1('flat');
+        setStr2('months');
+      } else if (calculator.id === 'car-emi-calculator' || calculator.id === 'auto-loan-calculator') {
+        setNum1(800000);
+        setNum2(9);
+        setNum3(5);
+        setStr1('reducing');
+        setStr2('years');
+      } else if (calculator.id === 'home-loan-emi-calculator' || calculator.id === 'mortgage-calculator') {
+        setNum1(3500000);
+        setNum2(8.5);
+        setNum3(20);
+        setStr1('reducing');
+        setStr2('years');
+      } else if (calculator.id === 'personal-loan-emi-calculator') {
+        setNum1(300000);
+        setNum2(12);
+        setNum3(3);
+        setStr1('reducing');
+        setStr2('years');
+      } else if (calculator.id === 'tractor-emi-calculator') {
+        setNum1(600000);
+        setNum2(11);
+        setNum3(5);
+        setStr1('flat');
+        setStr2('years');
+      } else {
+        setNum1(100000);
+        setNum2(10);
+        setNum3(1);
+        setStr1('reducing');
+        setStr2('years');
+      }
+    } else if (calculator.id === 'simple-interest-calculator') {
+      setNum1(100000);
+      setNum2(12);
+      setNum3(1);
+      setStr1('annual'); // annual vs monthly/saikda
+      setStr2('years'); // years | months | days
+    } else if (calculator.id === 'compound-interest-calculator') {
+      setNum1(100000);
+      setNum2(10);
+      setNum3(5);
+      setStr1('annually'); // compounding frequency
     } else if (calculator.id === 'gst-calculator') {
       setNum1(10000);
       setNum2(18);
@@ -121,9 +186,22 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
       setNum1(50000);
       setNum2(125000);
       setNum3(5);
+    } else if (calculator.id === 'roi-calculator') {
+      setNum1(100000);
+      setNum2(135000);
+    } else if (calculator.id === 'rule-of-72-calculator') {
+      setNum1(12);
+    } else if (calculator.id === 'inflation-calculator') {
+      setNum1(100000);
+      setNum2(6);
+      setNum3(10);
+    } else if (calculator.id === 'profit-loss-calculator' || calculator.id === 'margin-calculator') {
+      setNum1(1000);
+      setNum2(1250);
     } else if (calculator.id === 'percentage-calculator') {
       setNum1(25);
       setNum2(400);
+      setStr1('of'); // of | what_pct | change
     } else if (calculator.id === 'scientific-calculator' || calculator.id === 'basic-calculator') {
       setMathExpression('sqrt(144) + 25 * 4');
     } else if (calculator.id === 'age-calculator') {
@@ -134,8 +212,9 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
       setNum2(120); // price
       setNum3(40); // variable cost
     } else if (calculator.id === 'discount-calculator') {
-      setNum1(150);
-      setNum2(25);
+      setNum1(1000);
+      setNum2(20);
+      setNum3(0); // extra coupon %
     } else if (calculator.id === 'fd-calculator') {
       setNum1(100000);
       setNum2(7.1);
@@ -148,6 +227,21 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
       setNum1(5000);
       setNum2(7.0);
       setNum3(36); // months
+    } else if (calculator.id === 'fuel-cost-calculator') {
+      setNum1(350); // km
+      setNum2(18); // km/L
+      setNum3(100); // INR/L
+    } else if (calculator.id === 'split-bill-calculator') {
+      setNum1(1200); // bill
+      setNum2(5); // tip %
+      setNum3(4); // people
+    } else if (calculator.id === 'rental-yield-calculator') {
+      setNum1(3500000); // property value
+      setNum2(20000); // monthly rent
+      setNum3(15000); // annual maintenance
+    } else if (calculator.id === 'permutation-calculator' || calculator.id === 'combination-calculator') {
+      setNum1(10);
+      setNum2(3);
     }
   }, [calculator.id]);
 
@@ -168,12 +262,41 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         };
       }
       case 'percentage-calculator': {
-        const result = (num1 / 100) * num2;
+        const mode = str1 === 'what_pct' || str1 === 'change' ? str1 : 'of';
+        if (mode === 'what_pct') {
+          const pct = num2 !== 0 ? Math.round((num1 / num2) * 10000) / 100 : 0;
+          return {
+            title: 'Percentage Share / Marks Result',
+            primaryValue: `${pct}%`,
+            primaryLabel: `${num1} out of ${num2}`,
+            secondaryValue: `${num1} / ${num2}`,
+            secondaryLabel: 'Ratio Fraction',
+            summaryText: `${num1} is ${pct}% of ${num2}`,
+            formula: 'Percentage = (Part ÷ Total) × 100',
+            formulaExplanation: 'Ideal for exam marks percentage, discounts, and share calculations.',
+          };
+        }
+        if (mode === 'change') {
+          const diff = num2 - num1;
+          const pctChange = num1 !== 0 ? Math.round((diff / num1) * 10000) / 100 : 0;
+          const direction = diff >= 0 ? 'Increase' : 'Decrease';
+          return {
+            title: `Percentage ${direction}`,
+            primaryValue: `${pctChange > 0 ? '+' : ''}${pctChange}%`,
+            primaryLabel: `${direction} from ${num1} to ${num2}`,
+            secondaryValue: `${diff >= 0 ? '+' : ''}${Math.round(diff * 100) / 100}`,
+            secondaryLabel: 'Absolute Difference',
+            summaryText: `Change from ${num1} to ${num2} is ${pctChange > 0 ? '+' : ''}${pctChange}%`,
+            formula: '% Change = [(New - Old) ÷ Old] × 100',
+            formulaExplanation: 'Shows growth or reduction between an old value and a new value.',
+          };
+        }
+        const result = Math.round(((num1 / 100) * num2) * 100) / 100;
         const pctDiff = num1 > 0 ? ((num2 - num1) / num1) * 100 : 0;
         return {
           title: 'Percentage Results',
-          primaryValue: result.toLocaleString(),
-          primaryLabel: `${num1}% of ${num2.toLocaleString()}`,
+          primaryValue: result.toLocaleString('en-IN'),
+          primaryLabel: `${num1}% of ${num2.toLocaleString('en-IN')}`,
           secondaryValue: `${Math.round(pctDiff * 100) / 100}%`,
           secondaryLabel: `Percentage change from ${num1} to ${num2}`,
           summaryText: `${num1}% of ${num2} is ${result}`,
@@ -208,26 +331,39 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
 
       // 2. Finance
       case 'emi-calculator':
+      case 'car-emi-calculator':
+      case 'bike-emi-calculator':
+      case 'home-loan-emi-calculator':
+      case 'personal-loan-emi-calculator':
+      case 'tractor-emi-calculator':
       case 'loan-calculator':
       case 'auto-loan-calculator':
       case 'mortgage-calculator': {
+        const rateType: 'reducing' | 'flat' = str1 === 'flat' ? 'flat' : 'reducing';
+        const tenureUnit: 'years' | 'months' = str2 === 'months' ? 'months' : 'years';
         const res = calculateEMI({
           loanAmount: num1,
           annualInterestRate: num2,
           tenure: num3,
-          tenureUnit: str2 as any || 'years',
+          tenureUnit,
+          rateType,
         });
+        const isFlat = res.rateType === 'flat';
         return {
-          title: 'Loan EMI Breakdown',
+          title: isFlat ? 'Flat Rate EMI Breakdown (Bike / Showroom / NBFC)' : 'Reducing Balance EMI Breakdown (Bank Loan)',
           primaryValue: `₹${res.monthlyEmi.toLocaleString('en-IN')}`,
-          primaryLabel: 'Monthly Payment (EMI)',
+          primaryLabel: isFlat ? 'Monthly EMI (Flat Rate)' : 'Monthly Payment (EMI)',
           secondaryValue: `₹${res.totalInterest.toLocaleString('en-IN')}`,
           secondaryLabel: 'Total Interest Payable',
           tertiaryValue: `₹${res.totalPayment.toLocaleString('en-IN')}`,
           tertiaryLabel: 'Total Amount Payable',
-          summaryText: `Monthly EMI: ₹${res.monthlyEmi.toLocaleString('en-IN')}, Total Interest: ₹${res.totalInterest.toLocaleString('en-IN')}`,
-          formula: 'EMI = [P × R × (1+R)^N] / [(1+R)^N - 1]',
-          formulaExplanation: 'P = Loan Principal, R = Monthly Interest Rate, N = Tenure in Months.',
+          summaryText: `Mode: ${isFlat ? 'Flat Rate' : 'Reducing Balance'} | Monthly EMI: ₹${res.monthlyEmi.toLocaleString('en-IN')}, Total Interest: ₹${res.totalInterest.toLocaleString('en-IN')}${isFlat ? ` (Effective Reducing Rate ≈ ${res.effectiveAnnualRate}%)` : ''}`,
+          formula: isFlat
+            ? 'Total Interest = P × R × T  |  EMI = (P + Total Interest) / N'
+            : 'EMI = [P × R × (1+R)^N] / [(1+R)^N - 1]',
+          formulaExplanation: isFlat
+            ? `Flat rate charges interest on the full loan amount (₹${res.principalAmount.toLocaleString('en-IN')}) for the entire tenure — common for 2-wheelers, bikes, tractors & showroom finance. Your ${num2}% Flat Rate is roughly equal to ${res.effectiveAnnualRate}% p.a. Reducing Balance Bank Rate.`
+            : 'P = Loan Principal, R = Monthly Interest Rate, N = Tenure in Months. Standard RBI reducing balance formula used by banks for Home, Car & Personal loans.',
           chartSlices: [
             { label: 'Principal', value: res.principalAmount, color: '#4f46e5' },
             { label: 'Total Interest', value: res.totalInterest, color: '#f59e0b' },
@@ -243,15 +379,33 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         };
       }
       case 'simple-interest-calculator': {
-        const res = calculateSimpleInterest({ principal: num1, annualInterestRate: num2, time: num3, timeUnit: 'years' });
+        const isMonthlyRate = str1 === 'monthly';
+        const annualRate = isMonthlyRate ? num2 * 12 : num2;
+        const timeUnit: 'years' | 'months' | 'days' =
+          str2 === 'months' || str2 === 'days' ? str2 : 'years';
+        const res = calculateSimpleInterest({
+          principal: num1,
+          annualInterestRate: annualRate,
+          time: num3,
+          timeUnit,
+        });
         return {
-          title: 'Simple Interest Results',
+          title: isMonthlyRate
+            ? 'Simple Interest (Monthly / Saikda Rate)'
+            : 'Simple Interest Results (Annual Rate)',
           primaryValue: `₹${res.interestEarned.toLocaleString('en-IN')}`,
           primaryLabel: 'Interest Earned',
           secondaryValue: `₹${res.totalAmount.toLocaleString('en-IN')}`,
           secondaryLabel: 'Total Maturity Sum',
+          tertiaryValue: isMonthlyRate ? `${annualRate}% p.a.` : `${Math.round((num2 / 12) * 100) / 100}% / mo`,
+          tertiaryLabel: isMonthlyRate ? 'Equivalent Annual Rate' : 'Equivalent Monthly (Saikda) Rate',
           summaryText: `Interest: ₹${res.interestEarned.toLocaleString('en-IN')}, Total Maturity: ₹${res.totalAmount.toLocaleString('en-IN')}`,
-          formula: 'I = (P × R × T) / 100',
+          formula: isMonthlyRate
+            ? 'I = (P × Monthly Rate% × Months) / 100'
+            : 'I = (P × R × T) / 100',
+          formulaExplanation: isMonthlyRate
+            ? `Indian Saikda / monthly rate mode: ₹${num2} per ₹100 per month = ${annualRate}% per year.`
+            : 'Calculated using standard simple interest formula on the original principal.',
           chartSlices: [
             { label: 'Principal', value: res.principal, color: '#4f46e5' },
             { label: 'Interest', value: res.interestEarned, color: '#10b981' },
@@ -259,15 +413,32 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         };
       }
       case 'compound-interest-calculator': {
-        const res = calculateCompoundInterest({ principal: num1, annualInterestRate: num2, timeYears: num3, compoundingFrequency: 'annually' });
+        const freq: 'annually' | 'semi-annually' | 'quarterly' | 'monthly' | 'daily' =
+          str1 === 'semi-annually' || str1 === 'quarterly' || str1 === 'monthly' || str1 === 'daily'
+            ? str1
+            : 'annually';
+        const res = calculateCompoundInterest({
+          principal: num1,
+          annualInterestRate: num2,
+          timeYears: num3,
+          compoundingFrequency: freq,
+        });
+        const freqLabelMap: Record<typeof freq, string> = {
+          annually: 'Annually (1×/yr)',
+          'semi-annually': 'Half-Yearly (2×/yr)',
+          quarterly: 'Quarterly (4×/yr)',
+          monthly: 'Monthly (12×/yr)',
+          daily: 'Daily (365×/yr)',
+        };
         return {
-          title: 'Compound Interest Results',
+          title: `Compound Interest (${freqLabelMap[freq]})`,
           primaryValue: `₹${res.interestEarned.toLocaleString('en-IN')}`,
           primaryLabel: 'Compound Interest Earned',
           secondaryValue: `₹${res.finalAmount.toLocaleString('en-IN')}`,
           secondaryLabel: 'Final Accumulated Corpus',
-          summaryText: `Compound Interest: ₹${res.interestEarned.toLocaleString('en-IN')}, Maturity: ₹${res.finalAmount.toLocaleString('en-IN')}`,
+          summaryText: `Compound Interest (${freq}): ₹${res.interestEarned.toLocaleString('en-IN')}, Maturity: ₹${res.finalAmount.toLocaleString('en-IN')}`,
           formula: 'A = P × (1 + r/n)^(n×t)',
+          formulaExplanation: `Interest compounded ${freqLabelMap[freq].toLowerCase()}.`,
           chartSlices: [
             { label: 'Principal', value: res.principal, color: '#4f46e5' },
             { label: 'Compound Interest', value: res.interestEarned, color: '#10b981' },
@@ -293,18 +464,27 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         };
       }
       case 'discount-calculator': {
-        const res = calculateDiscount(num1, num2);
+        const baseDiscount = calculateDiscount(num1, num2);
+        const extraCouponPct = Math.max(0, Math.min(100, num3 || 0));
+        const extraSaving = Math.round(((baseDiscount.finalPrice * extraCouponPct) / 100) * 100) / 100;
+        const finalPrice = Math.round((baseDiscount.finalPrice - extraSaving) * 100) / 100;
+        const totalSaved = Math.round((num1 - finalPrice) * 100) / 100;
+        const effectivePct = num1 > 0 ? Math.round((totalSaved / num1) * 10000) / 100 : 0;
         return {
-          title: 'Discount Savings',
-          primaryValue: `₹${res.finalPrice.toLocaleString('en-IN')}`,
-          primaryLabel: 'Discounted Price to Pay',
-          secondaryValue: `₹${res.discountAmount.toLocaleString('en-IN')}`,
-          secondaryLabel: 'You Save',
-          summaryText: `Final Price: ₹${res.finalPrice.toLocaleString('en-IN')}, Savings: ₹${res.discountAmount.toLocaleString('en-IN')}`,
-          formula: 'Savings = (Price × Discount%) / 100',
+          title: extraCouponPct > 0 ? 'Discount + Extra Coupon Savings' : 'Discount Savings',
+          primaryValue: `₹${finalPrice.toLocaleString('en-IN')}`,
+          primaryLabel: 'Final Price to Pay',
+          secondaryValue: `₹${totalSaved.toLocaleString('en-IN')}`,
+          secondaryLabel: 'Total Savings',
+          tertiaryValue: `${effectivePct}%`,
+          tertiaryLabel: 'Effective Combined Discount',
+          summaryText: `Final Price: ₹${finalPrice.toLocaleString('en-IN')}, Total Savings: ₹${totalSaved.toLocaleString('en-IN')} (${effectivePct}%)`,
+          formula: extraCouponPct > 0
+            ? 'Final = Price × (1 - D1/100) × (1 - D2/100)'
+            : 'Savings = (Price × Discount%) / 100',
           chartSlices: [
-            { label: 'Final Price', value: res.finalPrice, color: '#4f46e5' },
-            { label: 'Discount Saved', value: res.discountAmount, color: '#10b981' },
+            { label: 'Final Price', value: finalPrice, color: '#4f46e5' },
+            { label: 'Discount Saved', value: totalSaved, color: '#10b981' },
           ],
         };
       }
@@ -485,7 +665,9 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
 
       // 4. Health
       case 'bmi-calculator': {
-        const res = calculateBMI(num1, 'cm', num2, 'kg');
+        const isFtIn = str1 === 'ft_in';
+        const heightCm = isFtIn ? (Math.max(0, num3 || 0) * 12 + Math.max(0, num4 || 0)) * 2.54 : num1;
+        const res = calculateBMI(heightCm, 'cm', num2, 'kg');
         return {
           title: 'Body Mass Index (BMI)',
           primaryValue: res.bmi.toString(),
@@ -494,32 +676,55 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
           secondaryLabel: 'Healthy Weight Range for Height',
           summaryText: `BMI: ${res.bmi} (${res.category}), Healthy Range: ${res.healthyRange}`,
           formula: 'BMI = Weight (kg) / [Height (m)]²',
-          formulaExplanation: 'Underweight < 18.5 | Normal 18.5 - 24.9 | Overweight 25 - 29.9 | Obese ≥ 30',
+          formulaExplanation: isFtIn
+            ? `${num3} ft ${num4} in = ${Math.round(heightCm * 10) / 10} cm. Underweight < 18.5 | Normal 18.5 - 24.9 | Overweight 25 - 29.9 | Obese ≥ 30`
+            : 'Underweight < 18.5 | Normal 18.5 - 24.9 | Overweight 25 - 29.9 | Obese ≥ 30',
         };
       }
       case 'bmr-calculator': {
-        const res = calculateBMR(num1 || 28, str1 === 'female' ? 'female' : 'male', num2 || 175, num3 || 70);
+        const gender = str1 === 'female' ? 'female' : 'male';
+        const res = calculateBMR(num1 || 28, gender, num2 || 172, num3 || 70);
         return {
-          title: 'Basal Metabolic Rate (BMR)',
+          title: `Basal Metabolic Rate (${gender === 'male' ? 'Male' : 'Female'})`,
           primaryValue: `${res.selectedBmr} kcal`,
           primaryLabel: 'Daily Resting Calorie Burn',
           secondaryValue: `${res.moderateActive} kcal`,
           secondaryLabel: 'Moderate Activity TDEE',
-          summaryText: `Base BMR: ${res.selectedBmr} kcal/day`,
+          tertiaryValue: `${res.sedentary} kcal`,
+          tertiaryLabel: 'Sedentary Maintenance',
+          summaryText: `Base BMR (${gender}): ${res.selectedBmr} kcal/day`,
           formula: 'Mifflin-St Jeor: 10×W(kg) + 6.25×H(cm) - 5×Age + s',
+          formulaExplanation: gender === 'male' ? 's = +5 for Male.' : 's = -161 for Female.',
         };
       }
       case 'calorie-calculator': {
-        const bmr = 10 * (num3 || 70) + 6.25 * (num2 || 175) - 5 * (num1 || 28) + 5;
-        const res = calculateCalories(bmr, 'moderate', 'loss');
+        const gender = str1 === 'female' ? 'female' : 'male';
+        const activity: 'sedentary' | 'light' | 'moderate' | 'active' | 'extra' =
+          str2 === 'sedentary' || str2 === 'light' || str2 === 'active' || str2 === 'extra'
+            ? str2
+            : 'moderate';
+        const goal: 'maintain' | 'mild_loss' | 'loss' | 'gain' =
+          str3 === 'maintain' || str3 === 'mild_loss' || str3 === 'gain'
+            ? str3
+            : 'loss';
+        const bmr = 10 * (num3 || 70) + 6.25 * (num2 || 172) - 5 * (num1 || 28) + (gender === 'male' ? 5 : -161);
+        const res = calculateCalories(bmr, activity, goal);
+        const goalLabel =
+          goal === 'maintain' ? 'Maintain Weight' :
+          goal === 'mild_loss' ? 'Mild Weight Loss (-250 kcal)' :
+          goal === 'gain' ? 'Weight Gain (+500 kcal)' :
+          'Weight Loss (-500 kcal)';
         return {
-          title: 'Calorie Target (Weight Management)',
+          title: `Daily Calorie Target (${goalLabel})`,
           primaryValue: `${res.targetCalories} kcal`,
-          primaryLabel: 'Target Daily Intake (Deficit)',
+          primaryLabel: 'Recommended Daily Intake',
           secondaryValue: `${res.tdee} kcal`,
           secondaryLabel: 'Maintenance Calories (TDEE)',
-          summaryText: `Target Calories: ${res.targetCalories} kcal/day (TDEE: ${res.tdee})`,
-          formula: 'Target Calories = TDEE - Calorie Deficit',
+          tertiaryValue: `${Math.round(bmr)} kcal`,
+          tertiaryLabel: 'Base BMR',
+          summaryText: `Target Calories (${goalLabel}): ${res.targetCalories} kcal/day (TDEE: ${res.tdee})`,
+          formula: 'TDEE = BMR × Activity Multiplier',
+          formulaExplanation: `Calculated for ${gender}, ${activity} activity level, goal: ${goalLabel}.`,
         };
       }
 
@@ -727,7 +932,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         return res;
       }
     }
-  }, [calculator.id, num1, num2, num3, num4, num5, str1, str2, date1, date2, mathExpression, datasetText]);
+  }, [calculator.id, num1, num2, num3, num4, num5, str1, str2, str3, date1, date2, mathExpression, datasetText]);
 
   // Log calculation to History
   useEffect(() => {
@@ -893,10 +1098,12 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
             num5, setNum5,
             str1, setStr1,
             str2, setStr2,
+            str3, setStr3,
             date1, setDate1,
             date2, setDate2,
             mathExpression, setMathExpression,
             datasetText, setDatasetText,
+            navigate,
           })}
         </div>
 
@@ -1157,10 +1364,116 @@ function renderInputControls(id: string, s: any) {
   }
 
   if (id === 'bmi-calculator') {
+    const isFtIn = s.str1 === 'ft_in';
     return (
       <div className="space-y-4">
-        <NumberInput id="bmi-height" label="Height" value={s.num1} onChange={s.setNum1} suffix="cm" min={50} max={260} />
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            Height Unit
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => s.setStr1('cm')}
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                !isFtIn
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              Centimeters (cm)
+            </button>
+            <button
+              type="button"
+              onClick={() => s.setStr1('ft_in')}
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                isFtIn
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              Feet &amp; Inches
+            </button>
+          </div>
+        </div>
+        {isFtIn ? (
+          <div className="grid grid-cols-2 gap-3">
+            <NumberInput id="bmi-ft" label="Feet" value={s.num3} onChange={s.setNum3} suffix="ft" min={1} max={9} />
+            <NumberInput id="bmi-in" label="Inches" value={s.num4} onChange={s.setNum4} suffix="in" min={0} max={11} />
+          </div>
+        ) : (
+          <NumberInput id="bmi-height" label="Height" value={s.num1} onChange={s.setNum1} suffix="cm" min={50} max={260} />
+        )}
         <NumberInput id="bmi-weight" label="Weight" value={s.num2} onChange={s.setNum2} suffix="kg" min={20} max={350} />
+      </div>
+    );
+  }
+
+  if (id === 'bmr-calculator' || id === 'calorie-calculator') {
+    const gender = s.str1 === 'female' ? 'female' : 'male';
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            Gender
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => s.setStr1('male')}
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                gender === 'male'
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              Male
+            </button>
+            <button
+              type="button"
+              onClick={() => s.setStr1('female')}
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                gender === 'female'
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              Female
+            </button>
+          </div>
+        </div>
+        <NumberInput id="hc-age" label="Age" value={s.num1} onChange={s.setNum1} suffix="yrs" min={10} max={100} />
+        <NumberInput id="hc-height" label="Height" value={s.num2} onChange={s.setNum2} suffix="cm" min={100} max={240} />
+        <NumberInput id="hc-weight" label="Weight" value={s.num3} onChange={s.setNum3} suffix="kg" min={25} max={250} />
+        {id === 'calorie-calculator' && (
+          <>
+            <SelectField
+              id="cal-activity"
+              label="Activity Level"
+              value={s.str2 || 'moderate'}
+              onChange={s.setStr2}
+              options={[
+                { value: 'sedentary', label: 'Sedentary (Little or no exercise)' },
+                { value: 'light', label: 'Light (Exercise 1-3 days/week)' },
+                { value: 'moderate', label: 'Moderate (Exercise 3-5 days/week)' },
+                { value: 'active', label: 'Active (Hard exercise 6-7 days/week)' },
+                { value: 'extra', label: 'Extra Active (Physical job + training)' },
+              ]}
+            />
+            <SelectField
+              id="cal-goal"
+              label="Weight Goal"
+              value={s.str3 || 'loss'}
+              onChange={s.setStr3}
+              options={[
+                { value: 'loss', label: 'Weight Loss (-500 kcal/day)' },
+                { value: 'mild_loss', label: 'Mild Loss (-250 kcal/day)' },
+                { value: 'maintain', label: 'Maintain Current Weight' },
+                { value: 'gain', label: 'Weight Gain (+500 kcal/day)' },
+              ]}
+            />
+          </>
+        )}
       </div>
     );
   }
@@ -1168,8 +1481,26 @@ function renderInputControls(id: string, s: any) {
   if (id === 'gst-calculator') {
     return (
       <div className="space-y-4">
-        <NumberInput id="gst-amount" label="Base Amount" value={s.num1} onChange={s.setNum1} prefix="$" min={0} />
-        <NumberInput id="gst-rate" label="GST Rate (%)" value={s.num2} onChange={s.setNum2} suffix="%" min={0} />
+        <NumberInput id="gst-amount" label="Amount" value={s.num1} onChange={s.setNum1} prefix="₹" min={0} />
+        <div className="space-y-2">
+          <NumberInput id="gst-rate" label="GST Rate (%)" value={s.num2} onChange={s.setNum2} suffix="%" min={0} />
+          <div className="grid grid-cols-4 gap-2">
+            {[5, 12, 18, 28].map(slab => (
+              <button
+                key={slab}
+                type="button"
+                onClick={() => s.setNum2(slab)}
+                className={`py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                  s.num2 === slab
+                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+                }`}
+              >
+                {slab}%
+              </button>
+            ))}
+          </div>
+        </div>
         <SelectField
           id="gst-type"
           label="Tax Calculation Mode"
@@ -1180,6 +1511,304 @@ function renderInputControls(id: string, s: any) {
             { value: 'inclusive', label: 'GST Inclusive (Extract GST from amount)' },
           ]}
         />
+      </div>
+    );
+  }
+
+  if (id === 'simple-interest-calculator') {
+    const isMonthly = s.str1 === 'monthly';
+    const timeUnit = s.str2 === 'months' || s.str2 === 'days' ? s.str2 : 'years';
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            Interest Rate Mode
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => s.setStr1('annual')}
+              className={`px-3 py-2.5 rounded-xl text-left border transition-all ${
+                !isMonthly
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              <div className="text-xs font-bold">Annual Rate (%)</div>
+              <div className="text-[10px] opacity-80">Bank / Standard p.a.</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                s.setStr1('monthly');
+                s.setStr2('months');
+              }}
+              className={`px-3 py-2.5 rounded-xl text-left border transition-all ${
+                isMonthly
+                  ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              <div className="text-xs font-bold">Monthly / Saikda</div>
+              <div className="text-[10px] opacity-80">₹ per ₹100 per month</div>
+            </button>
+          </div>
+        </div>
+        <NumberInput id="si-principal" label="Principal Amount" value={s.num1} onChange={s.setNum1} prefix="₹" min={0} />
+        <NumberInput
+          id="si-rate"
+          label={isMonthly ? 'Monthly Interest Rate (Saikda)' : 'Annual Interest Rate'}
+          value={s.num2}
+          onChange={s.setNum2}
+          suffix={isMonthly ? '% / mo' : '% p.a.'}
+          min={0}
+        />
+        <div className="grid grid-cols-2 gap-3 items-end">
+          <NumberInput
+            id="si-time"
+            label={`Duration (${timeUnit === 'days' ? 'Days' : timeUnit === 'months' ? 'Months' : 'Years'})`}
+            value={s.num3}
+            onChange={s.setNum3}
+            min={0}
+          />
+          <SelectField
+            id="si-unit"
+            label="Time Unit"
+            value={timeUnit}
+            onChange={s.setStr2}
+            options={[
+              { value: 'years', label: 'Years' },
+              { value: 'months', label: 'Months' },
+              { value: 'days', label: 'Days' },
+            ]}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (id === 'compound-interest-calculator') {
+    return (
+      <div className="space-y-4">
+        <NumberInput id="ci-principal" label="Principal Amount" value={s.num1} onChange={s.setNum1} prefix="₹" min={0} />
+        <NumberInput id="ci-rate" label="Annual Interest Rate" value={s.num2} onChange={s.setNum2} suffix="%" min={0} />
+        <NumberInput id="ci-years" label="Time Period" value={s.num3} onChange={s.setNum3} suffix="years" min={0} />
+        <SelectField
+          id="ci-freq"
+          label="Compounding Frequency"
+          value={s.str1 || 'annually'}
+          onChange={s.setStr1}
+          options={[
+            { value: 'annually', label: 'Annually (Once a year)' },
+            { value: 'semi-annually', label: 'Half-Yearly (2 times a year)' },
+            { value: 'quarterly', label: 'Quarterly (4 times a year — FD style)' },
+            { value: 'monthly', label: 'Monthly (12 times a year)' },
+            { value: 'daily', label: 'Daily (365 times a year)' },
+          ]}
+        />
+      </div>
+    );
+  }
+
+  if (id === 'sip-calculator') {
+    return (
+      <div className="space-y-4">
+        <NumberInput id="sip-amt" label="Monthly SIP Amount" value={s.num1} onChange={s.setNum1} prefix="₹" min={0} />
+        <NumberInput id="sip-rate" label="Expected Annual Return" value={s.num2} onChange={s.setNum2} suffix="%" min={0} />
+        <NumberInput id="sip-years" label="Investment Duration" value={s.num3} onChange={s.setNum3} suffix="years" min={1} />
+        <NumberInput
+          id="sip-stepup"
+          label="Annual Step-Up (Optional — 0 for normal SIP)"
+          value={s.num4}
+          onChange={s.setNum4}
+          suffix="%"
+          min={0}
+          max={50}
+        />
+      </div>
+    );
+  }
+
+  if (id === 'percentage-calculator') {
+    const mode = s.str1 === 'what_pct' || s.str1 === 'change' ? s.str1 : 'of';
+    return (
+      <div className="space-y-4">
+        <SelectField
+          id="pct-mode"
+          label="Calculation Mode"
+          value={mode}
+          onChange={s.setStr1}
+          options={[
+            { value: 'of', label: 'What is X% of Y? (e.g. 25% of 400)' },
+            { value: 'what_pct', label: 'X is what % of Y? (Exam Marks / Share)' },
+            { value: 'change', label: '% Increase / Decrease (Old to New)' },
+          ]}
+        />
+        <NumberInput
+          id="pct-x"
+          label={mode === 'of' ? 'Percentage (X)' : mode === 'what_pct' ? 'Obtained / Part Value (X)' : 'Old / Starting Value (X)'}
+          value={s.num1}
+          onChange={s.setNum1}
+          suffix={mode === 'of' ? '%' : undefined}
+        />
+        <NumberInput
+          id="pct-y"
+          label={mode === 'of' ? 'Of Number (Y)' : mode === 'what_pct' ? 'Total / Maximum Value (Y)' : 'New / Ending Value (Y)'}
+          value={s.num2}
+          onChange={s.setNum2}
+        />
+      </div>
+    );
+  }
+
+  if (id === 'profit-loss-calculator' || id === 'margin-calculator' || id === 'roi-calculator' || id === 'rule-of-72-calculator' || id === 'permutation-calculator' || id === 'combination-calculator') {
+    if (id === 'rule-of-72-calculator') {
+      return (
+        <div className="space-y-4">
+          <NumberInput id="r72-rate" label="Expected Annual Interest / Return Rate" value={s.num1} onChange={s.setNum1} suffix="%" min={0.1} />
+        </div>
+      );
+    }
+    const isComb = id === 'permutation-calculator' || id === 'combination-calculator';
+    return (
+      <div className="space-y-4">
+        <NumberInput
+          id="pair-1"
+          label={isComb ? 'Total Items (n)' : id === 'roi-calculator' ? 'Amount Invested' : 'Cost Price (CP)'}
+          value={s.num1}
+          onChange={s.setNum1}
+          prefix={isComb ? undefined : '₹'}
+          min={0}
+        />
+        <NumberInput
+          id="pair-2"
+          label={isComb ? 'Items Chosen (r)' : id === 'roi-calculator' ? 'Final Value Returned' : 'Selling Price (SP)'}
+          value={s.num2}
+          onChange={s.setNum2}
+          prefix={isComb ? undefined : '₹'}
+          min={0}
+        />
+      </div>
+    );
+  }
+
+  if (
+    id === 'emi-calculator' ||
+    id === 'car-emi-calculator' ||
+    id === 'bike-emi-calculator' ||
+    id === 'home-loan-emi-calculator' ||
+    id === 'personal-loan-emi-calculator' ||
+    id === 'tractor-emi-calculator' ||
+    id === 'loan-calculator' ||
+    id === 'auto-loan-calculator' ||
+    id === 'mortgage-calculator'
+  ) {
+    const activeRateType = s.str1 === 'flat' ? 'flat' : 'reducing';
+    const activeUnit = s.str2 === 'months' ? 'months' : 'years';
+    const emiQuickLinks = [
+      { id: 'emi-calculator', label: 'All EMI', path: '/calculators/emi-calculator' },
+      { id: 'bike-emi-calculator', label: 'Bike / 2W', path: '/calculators/bike-emi-calculator' },
+      { id: 'car-emi-calculator', label: 'Car Loan', path: '/calculators/car-emi-calculator' },
+      { id: 'home-loan-emi-calculator', label: 'Home Loan', path: '/calculators/home-loan-emi-calculator' },
+      { id: 'personal-loan-emi-calculator', label: 'Personal', path: '/calculators/personal-loan-emi-calculator' },
+      { id: 'tractor-emi-calculator', label: 'Tractor / Auto', path: '/calculators/tractor-emi-calculator' },
+    ];
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            Loan Type Preset
+          </label>
+          <div className="grid grid-cols-3 gap-1.5">
+            {emiQuickLinks.map(link => {
+              const isActive =
+                id === link.id ||
+                (id === 'auto-loan-calculator' && link.id === 'car-emi-calculator') ||
+                (id === 'mortgage-calculator' && link.id === 'home-loan-emi-calculator');
+              return (
+                <a
+                  key={link.id}
+                  href={link.path}
+                  onClick={e => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                      e.preventDefault();
+                      s.navigate(link.path);
+                    }
+                  }}
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold text-center border transition-colors ${
+                    isActive
+                      ? 'border-indigo-500 bg-indigo-600 text-white'
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            Interest Rate Type
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => s.setStr1('reducing')}
+              className={`px-3 py-2.5 rounded-xl text-left border transition-all ${
+                activeRateType === 'reducing'
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
+            >
+              <div className="text-xs font-bold">Reducing Rate</div>
+              <div className="text-[10px] opacity-80">Bank / Home / Car Loan</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => s.setStr1('flat')}
+              className={`px-3 py-2.5 rounded-xl text-left border transition-all ${
+                activeRateType === 'flat'
+                  ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
+              }`}
+            >
+              <div className="text-xs font-bold">Flat Rate</div>
+              <div className="text-[10px] opacity-80">Bike / 2-Wheeler / Showroom</div>
+            </button>
+          </div>
+        </div>
+
+        <NumberInput id="emi-amount" label="Loan Amount" value={s.num1} onChange={s.setNum1} prefix="₹" min={0} />
+        <NumberInput
+          id="emi-rate"
+          label={activeRateType === 'flat' ? 'Flat Annual Interest Rate' : 'Annual Interest Rate'}
+          value={s.num2}
+          onChange={s.setNum2}
+          suffix="%"
+          min={0}
+        />
+
+        <div className="grid grid-cols-2 gap-3 items-end">
+          <NumberInput
+            id="emi-tenure"
+            label={`Tenure (${activeUnit === 'months' ? 'Months' : 'Years'})`}
+            value={s.num3}
+            onChange={s.setNum3}
+            min={1}
+          />
+          <SelectField
+            id="emi-unit"
+            label="Unit"
+            value={activeUnit}
+            onChange={s.setStr2}
+            options={[
+              { value: 'years', label: 'Years' },
+              { value: 'months', label: 'Months' },
+            ]}
+          />
+        </div>
       </div>
     );
   }
@@ -1222,6 +1851,24 @@ function getInputLabel(id: string, idx: number): string {
   if (id === 'lumpsum-calculator' || id === 'cagr-calculator') {
     return idx === 1 ? 'Initial Capital' : idx === 2 ? (id === 'cagr-calculator' ? 'Final Valuation' : 'Expected Return (%)') : 'Time Horizon (Years)';
   }
+  if (id === 'fd-calculator') {
+    return idx === 1 ? 'Fixed Deposit Amount' : idx === 2 ? 'Annual Interest Rate' : 'Tenure (Years)';
+  }
+  if (id === 'rd-calculator') {
+    return idx === 1 ? 'Monthly Deposit Amount' : idx === 2 ? 'Annual Interest Rate' : 'Tenure (Months)';
+  }
+  if (id === 'inflation-calculator') {
+    return idx === 1 ? 'Current Cost / Amount' : idx === 2 ? 'Annual Inflation Rate' : 'Time Period (Years)';
+  }
+  if (id === 'fuel-cost-calculator') {
+    return idx === 1 ? 'Trip Distance' : idx === 2 ? 'Vehicle Mileage' : 'Fuel Price (per Liter)';
+  }
+  if (id === 'split-bill-calculator') {
+    return idx === 1 ? 'Total Bill Amount' : idx === 2 ? 'Tip / Service Charge' : 'Number of People';
+  }
+  if (id === 'rental-yield-calculator') {
+    return idx === 1 ? 'Property Value' : idx === 2 ? 'Monthly Rent Received' : 'Annual Maintenance Cost';
+  }
   if (id.includes('emi') || id.includes('loan') || id.includes('mortgage')) {
     return idx === 1 ? 'Loan Amount' : idx === 2 ? 'Annual Interest Rate' : 'Tenure (Years)';
   }
@@ -1235,14 +1882,22 @@ function getInputLabel(id: string, idx: number): string {
 }
 
 function getInputPrefix(id: string, idx: number): string | undefined {
-  if (id === 'currency-converter') return undefined;
+  if (id === 'currency-converter' || id === 'fuel-cost-calculator' && idx !== 3) return undefined;
+  if (id === 'fuel-cost-calculator' && idx === 3) return '₹';
+  if (id === 'rental-yield-calculator') return '₹';
+  if (id === 'break-even-calculator') return '₹';
   if (idx === 1 && !id.includes('percent') && !id.includes('ratio')) return '₹';
   return undefined;
 }
 
 function getInputSuffix(id: string, idx: number): string | undefined {
-  if (idx === 2 && (id.includes('interest') || id.includes('sip') || id.includes('cagr') || id.includes('loan') || id.includes('emi') || id.includes('discount'))) return '%';
-  if (idx === 3 && (id.includes('sip') || id.includes('loan') || id.includes('cagr') || id.includes('fd'))) return 'years';
+  if (id === 'fuel-cost-calculator') return idx === 1 ? 'km' : idx === 2 ? 'km/L' : '/L';
+  if (id === 'split-bill-calculator') return idx === 2 ? '%' : idx === 3 ? 'people' : undefined;
+  if (id === 'rd-calculator') return idx === 2 ? '%' : idx === 3 ? 'months' : undefined;
+  if (id === 'inflation-calculator') return idx === 2 ? '%' : idx === 3 ? 'years' : undefined;
+  if (id === 'discount-calculator' && (idx === 2 || idx === 3)) return '%';
+  if (idx === 2 && (id.includes('interest') || id.includes('sip') || id.includes('cagr') || id.includes('loan') || id.includes('emi') || id.includes('discount') || id.includes('fd') || id.includes('lumpsum'))) return '%';
+  if (idx === 3 && (id.includes('sip') || id.includes('loan') || id.includes('cagr') || id.includes('fd') || id.includes('lumpsum'))) return 'years';
   return undefined;
 }
 

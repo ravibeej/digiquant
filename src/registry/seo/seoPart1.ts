@@ -138,15 +138,81 @@ export const SEO_PROFILES_PART_1: Record<string, CalculatorSeoProfile> = {
 
   // ======================== 2. FINANCE (11-25) ========================
   'emi-calculator': {
-    title: 'EMI Calculator India — Home, Car & Personal Loan | DigiQuant',
-    description: 'Calculate monthly Loan EMI, total interest payable, and full amortization schedule for Home, Car, and Personal Loans in ₹ INR on DigiQuant.',
-    keywords: ['emi calculator', 'home loan emi calculator', 'car loan emi', 'personal loan emi calculator india', 'loan emi calulater'],
-    h2Heading: 'How RBI Reducing Balance EMI is Calculated',
-    seoOverview: 'Plan your monthly loan budget accurately with our Indian Rupee (₹) EMI calculator, complete with principal vs. interest charts and yearly breakdowns.',
+    title: 'EMI Calculator India — Car, Bike, Home & Personal | DigiQuant',
+    description: 'Free EMI Calculator with Bank Reducing Rate and Showroom Flat Rate. Check monthly EMI for Car, Bike, Motorcycle, Home, Personal & Tractor loans in ₹.',
+    keywords: ['emi calculator', 'home loan emi calculator', 'car loan emi', 'bike loan emi calculator', 'flat rate emi calculator', 'reducing balance emi', 'personal loan emi calculator india', 'loan emi calulater'],
+    h2Heading: 'Reducing Balance vs Flat Rate EMI Calculation',
+    seoOverview: 'Plan any bank or showroom loan accurately in Indian Rupees (₹). Switch between RBI Reducing Balance (Home, Car, Personal loans) and Flat Rate (Bike, Scooty, Tractor, Dealer Finance) to see the true effective annual interest rate and full monthly amortization schedule.',
     applicationCategory: 'FinanceApplication',
     faqs: [
-      { q: 'What is the formula to calculate Loan EMI?', a: 'EMI = [P × r × (1 + r)^n] / [(1 + r)^n - 1], where P is principal, r is monthly interest rate, and n is loan tenure in months.' },
-      { q: 'Does reducing tenure save more interest than reducing EMI?', a: 'Yes, choosing a shorter loan tenure significantly lowers total interest outflow over the life of the loan.' }
+      { q: 'What is the difference between Reducing Balance and Flat Rate EMI?', a: 'Reducing balance charges interest only on the remaining unpaid principal each month (standard for banks). Flat rate charges interest on the original full loan amount for the entire tenure — common for bikes, scooters, tractors, and showroom finance — making the true interest cost roughly 1.8× higher.' },
+      { q: 'What is the formula to calculate Loan EMI?', a: 'For Reducing Balance: EMI = [P × r × (1 + r)^n] / [(1 + r)^n - 1]. For Flat Rate: Total Interest = P × R × T and EMI = (P + Total Interest) / n.' },
+      { q: 'Can I calculate EMI for a bike, car, home, or tractor here?', a: 'Yes! Use the interest rate toggle above or open our dedicated Car Loan EMI, Bike & Two-Wheeler EMI, Home Loan EMI, Personal Loan EMI, and Tractor EMI calculators with preset Indian loan defaults.' }
+    ]
+  },
+  'car-emi-calculator': {
+    title: 'Car Loan EMI Calculator India — New & Used Car | DigiQuant',
+    description: 'Calculate monthly Car, SUV, EV & Used Car Loan EMI in ₹. Compare Bank Reducing Rate vs Dealer Flat Rate, total interest & amortization schedule free.',
+    keywords: ['car emi calculator', 'car loan emi calculator india', 'four wheeler emi calculator', 'used car loan emi', 'suv emi calculator', 'ev car loan emi', 'gadi emi calculator', 'car emi calulater'],
+    h2Heading: 'How Car Loan EMI is Calculated in India',
+    seoOverview: 'Estimate exact monthly payments for new cars, SUVs, EVs, and second-hand car loans. Compare bank reducing-balance auto loan offers (SBI, HDFC, ICICI, Axis) against dealership flat-rate schemes before signing your loan agreement.',
+    applicationCategory: 'FinanceApplication',
+    faqs: [
+      { q: 'What is the EMI for an ₹8 Lakh car loan for 5 years at 9%?', a: 'At 9% reducing balance for 5 years (60 months), an ₹8,00,000 car loan gives a monthly EMI of ₹16,607 and total interest of ₹1,96,401.' },
+      { q: 'Should I choose dealer flat rate or bank reducing rate for a car loan?', a: 'Always compare the effective reducing rate. A 6%–7% flat rate advertised by a dealer is roughly equal to 11%–13% reducing balance at a bank.' },
+      { q: 'What is the ideal down payment for a car in India?', a: 'Paying at least 20% down reduces your principal, lowers monthly EMI burden, and keeps total interest significantly lower over a 3 to 5 year tenure.' }
+    ]
+  },
+  'bike-emi-calculator': {
+    title: 'Bike & Two-Wheeler EMI Calculator — Flat Rate | DigiQuant',
+    description: 'Free Bike, Motorcycle & Scooty Loan EMI Calculator in ₹. Check showroom Flat Rate vs Bank Reducing Rate and see the true effective interest rate instantly.',
+    keywords: ['bike emi calculator', 'motorcycle emi calculator', 'two wheeler emi calculator', '2 wheeler emi', 'scooty emi calculator', 'bike flat rate emi', 'showroom finance calculator', 'motercycle emi calculator', 'bike ki kist calculator'],
+    h2Heading: 'Bike & Showroom Finance: Why Flat Rate Matters',
+    seoOverview: 'Most two-wheeler and motorcycle loans in India (Hero, Honda, Bajaj, TVS, Royal Enfield, Ola/Ather EV) are quoted on a Flat Interest Rate rather than a Bank Reducing Rate. Enter your loan amount, showroom flat rate, and tenure in months to reveal your exact monthly installment and true bank-equivalent annual interest rate.',
+    applicationCategory: 'FinanceApplication',
+    faqs: [
+      { q: 'What is the EMI for a ₹1 Lakh bike loan at 10% flat rate for 24 months?', a: 'At 10% flat rate for 24 months (2 years), total interest on ₹1,00,000 is ₹20,000, so your monthly EMI is ₹5,000. Its true effective reducing-balance bank rate is about 18.16% p.a.' },
+      { q: 'Why does a bike showroom quote lower interest % than a bank?', a: 'Showroom finance companies typically quote Flat Rate interest, which is calculated on the full original loan amount throughout the tenure instead of the declining balance. Always check the equivalent reducing rate.' },
+      { q: 'Can I enter bike loan tenure in months (12, 18, 24, 36)?', a: 'Yes! Switch the tenure unit dropdown to Months to enter exact 2-wheeler finance plans like 12, 18, 24, 30, or 36 months.' }
+    ]
+  },
+  'home-loan-emi-calculator': {
+    title: 'Home Loan EMI Calculator India — Housing Finance | DigiQuant',
+    description: 'Calculate Home Loan EMI for SBI, HDFC, ICICI & LIC HFL housing loans in ₹ Lakhs & Crores. View total interest payable & monthly repayment schedule.',
+    keywords: ['home loan emi calculator', 'home loan emi calculator india', 'housing loan emi calculator', 'house loan emi', 'sbi home loan emi', 'hdfc home loan emi', 'plot loan emi calculator', 'makan loan emi'],
+    h2Heading: 'Understanding Home Loan EMI & Interest Over Long Tenures',
+    seoOverview: 'Buying a house, flat, or residential plot is often your largest financial commitment. Test 10, 15, 20, and 30-year tenures and interest rate shifts in Indian Rupees (₹ Lakhs & Crores) to see how even a 0.5% lower rate or shorter tenure saves lakhs in total interest.',
+    applicationCategory: 'FinanceApplication',
+    faqs: [
+      { q: 'What is the EMI for a ₹35 Lakh home loan for 20 years at 8.5%?', a: 'At 8.5% p.a. reducing balance for 20 years (240 months), a ₹35,00,000 home loan results in a monthly EMI of ₹30,374 with total interest of ₹37,89,715.' },
+      { q: 'Are home loans calculated on reducing balance or flat rate?', a: 'All RBI-regulated Indian banks and housing finance companies calculate home loan EMI on the monthly reducing balance method.' },
+      { q: 'How can I reduce total interest on a home loan?', a: 'Making 1 extra EMI prepayment each year, switching to a lower interest rate, or shortening the tenure can cut years off your loan and save lakhs in interest.' }
+    ]
+  },
+  'personal-loan-emi-calculator': {
+    title: 'Personal Loan EMI Calculator India — Instant Pay | DigiQuant',
+    description: 'Free Personal Loan EMI Calculator for bank & NBFC loans in ₹. Calculate monthly installment, total interest & full payoff schedule for 1–5 year tenures.',
+    keywords: ['personal loan emi calculator', 'personal loan calculator india', 'instant personal loan emi', 'nbfc loan emi', 'wedding loan emi', 'medical loan emi calculator', 'personal loan kist'],
+    h2Heading: 'Plan Your Personal Loan Repayment Comfortably',
+    seoOverview: 'Unsecured personal loans for weddings, medical emergencies, home renovation, or debt consolidation carry higher interest rates (typically 10.5%–18% p.a.). Compare reducing-balance bank offers against flat-rate NBFC quotes to pick the lowest total cost option.',
+    applicationCategory: 'FinanceApplication',
+    faqs: [
+      { q: 'What is the EMI for a ₹3 Lakh personal loan for 3 years at 12%?', a: 'At 12% p.a. reducing balance for 3 years (36 months), the monthly EMI on ₹3,00,000 is ₹9,964 and total interest is ₹58,715.' },
+      { q: 'What is the maximum tenure for a personal loan in India?', a: 'Most Indian banks and NBFCs offer personal loans for tenures between 1 year (12 months) and 5 years (60 months).' },
+      { q: 'Can NBFCs charge flat interest rates on personal loans?', a: 'Yes, some instant loan apps and NBFCs advertise flat rates. Use our Flat Rate toggle to reveal the true effective annual reducing rate before borrowing.' }
+    ]
+  },
+  'tractor-emi-calculator': {
+    title: 'Tractor & Commercial Vehicle EMI Calculator India | DigiQuant',
+    description: 'Calculate Tractor, Auto-Rickshaw, Tempo, Pickup & Truck Loan EMI with Flat Rate & Reducing Balance modes in ₹. Free, instant & accurate.',
+    keywords: ['tractor emi calculator', 'tractor loan calculator india', 'commercial vehicle emi calculator', 'truck loan emi', 'pickup loan emi', 'auto rickshaw emi', 'tempo emi calculator', 'e rickshaw emi', 'kisan tractor loan'],
+    h2Heading: 'Tractor, Auto & Commercial Vehicle Finance Guide',
+    seoOverview: 'Designed for farmers, fleet owners, and small business operators financing tractors, pickups, tempos, auto-rickshaws, e-rickshaws, or heavy trucks. Switch seamlessly between flat-rate NBFC/dealer quotes and bank reducing-balance rates to plan monthly installments with confidence.',
+    applicationCategory: 'FinanceApplication',
+    faqs: [
+      { q: 'Are tractor and commercial vehicle loans flat rate or reducing rate?', a: 'Public-sector banks often use reducing balance, while many NBFCs and dealership finance schemes quote flat rates. Use the rate-type toggle to check both exact figures.' },
+      { q: 'What is the EMI on a ₹6 Lakh tractor loan for 5 years at 11% flat rate?', a: 'At 11% flat rate over 5 years, total interest on ₹6,00,000 is ₹3,30,000, giving a total payable of ₹9,30,000 and an average monthly EMI of ₹15,500.' },
+      { q: 'Can I calculate e-rickshaw, auto, or pickup loan EMI with this tool?', a: 'Yes! Simply enter your loan principal (on-road price minus down payment), quoted interest rate, and tenure in years or months.' }
     ]
   },
   'loan-calculator': {

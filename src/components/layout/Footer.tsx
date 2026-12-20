@@ -56,34 +56,44 @@ export const Footer: React.FC = () => {
           </h4>
           <ul className="space-y-2 text-xs font-medium">
             <li>
-              <button onClick={() => navigate('/calculators/emi-calculator')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                EMI Calculator
-              </button>
+              <a href="/calculators/emi-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/emi-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                EMI Calculator (All Loans)
+              </a>
             </li>
             <li>
-              <button onClick={() => navigate('/calculators/sip-calculator')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              <a href="/calculators/car-emi-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/car-emi-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                Car Loan EMI Calculator
+              </a>
+            </li>
+            <li>
+              <a href="/calculators/bike-emi-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/bike-emi-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                Bike &amp; 2-Wheeler EMI
+              </a>
+            </li>
+            <li>
+              <a href="/calculators/home-loan-emi-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/home-loan-emi-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                Home Loan EMI Calculator
+              </a>
+            </li>
+            <li>
+              <a href="/calculators/personal-loan-emi-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/personal-loan-emi-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                Personal Loan EMI
+              </a>
+            </li>
+            <li>
+              <a href="/calculators/tractor-emi-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/tractor-emi-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                Tractor &amp; Vehicle EMI
+              </a>
+            </li>
+            <li>
+              <a href="/calculators/sip-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/sip-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                 SIP Calculator
-              </button>
+              </a>
             </li>
             <li>
-              <button onClick={() => navigate('/calculators/cagr-calculator')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                CAGR Calculator
-              </button>
-            </li>
-            <li>
-              <button onClick={() => navigate('/calculators/bmi-calculator')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                BMI Calculator
-              </button>
-            </li>
-            <li>
-              <button onClick={() => navigate('/calculators/percentage-calculator')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                Percentage Calculator
-              </button>
-            </li>
-            <li>
-              <button onClick={() => navigate('/compare')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                Calculator Comparison Hub
-              </button>
+              <a href="/calculators/gst-calculator" onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('/calculators/gst-calculator'); } }} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                GST Calculator
+              </a>
             </li>
           </ul>
         </div>
@@ -162,7 +172,7 @@ export const Footer: React.FC = () => {
             }}
             className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
           >
-            Sitemap (115 Pages)
+            Sitemap (120 Pages)
           </a>
         </div>
 

@@ -3,7 +3,7 @@ import { TranslationDictionary } from '../types/i18n';
 export const hi: TranslationDictionary = {
   // Navigation & Brand
   'app.name': 'डिजिक्वांट (DigiQuant)',
-  'app.tagline': 'नंबर 1 कैलकुलेटर वेबसाइट | 93+ फ्री टूल्स',
+  'app.tagline': 'नंबर 1 कैलकुलेटर वेबसाइट | 99 फ्री टूल्स',
   'nav.home': 'होम',
   'nav.calculators': 'सभी कैलकुलेटर',
   'nav.categories': 'श्रेणियां',
@@ -30,7 +30,7 @@ export const hi: TranslationDictionary = {
   'action.compare': 'तुलना करें',
 
   // Search
-  'search.placeholder': '93+ कैलकुलेटर खोजें (जैसे: GST, EMI, SIP, BMI, प्रतिशत, उम्र, मुद्रा)...',
+  'search.placeholder': '99 कैलकुलेटर खोजें (जैसे: कार EMI, बाइक EMI, होम लोन, GST, SIP, BMI)...',
   'search.title': 'कैलकुलेटर खोजें',
   'search.no_results': 'कोई कैलकुलेटर नहीं मिला:',
   'search.recent': 'हालिया खोजें',
@@ -38,11 +38,11 @@ export const hi: TranslationDictionary = {
 
   // Sections
   'home.hero.title': 'नंबर 1 कैलकुलेटर वेबसाइट (No. 1 Calculator Platform)',
-  'home.hero.subtitle': 'भारत और विश्व का सबसे सटीक ऑनलाइन कैलकुलेटर सूट: GST, EMI, SIP, Income Tax, Age, BMI व विज्ञान की 100% फ्री व सुरक्षित गणना।',
+  'home.hero.subtitle': 'भारत और विश्व का सबसे सटीक ऑनलाइन कैलकुलेटर सूट: कार, बाइक, होम, पर्सनल व ट्रैक्टर EMI, GST, SIP, Age, BMI व विज्ञान की 100% फ्री गणना।',
   'home.popular_title': 'सबसे लोकप्रिय कैलकुलेटर',
   'home.categories_title': 'श्रेणी अनुसार खोजें',
   'home.featured_title': 'विशेष वित्तीय योजना टूल्स',
-  'home.stats.tools': '93+ सत्यापित कैलकुलेटर',
+  'home.stats.tools': '99 सत्यापित कैलकुलेटर',
   'home.stats.categories': '10 श्रेणियां',
   'home.stats.privacy': '100% गोपनीय व सुरक्षित',
   'home.stats.accuracy': 'पेशेवर सटीकता',

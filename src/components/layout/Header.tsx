@@ -86,7 +86,7 @@ export const Header: React.FC = () => {
               className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-500 dark:text-slate-400 hover:border-indigo-500/50 transition-colors"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Search 93+ calculators...</span>
+              <span className="hidden sm:inline">Search 99 calculators...</span>
               <kbd className="hidden lg:inline px-1.5 py-0.5 text-[10px] font-mono bg-slate-200 dark:bg-slate-800 rounded">
                 ⌘K
               </kbd>
