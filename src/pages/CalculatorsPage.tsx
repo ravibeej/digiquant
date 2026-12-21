@@ -31,6 +31,7 @@ export const CalculatorsPage: React.FC = () => {
       <SEOHead
         title="Complete Directory (93 Calculators) | DigiQuant"
         description="Search, filter, and discover all 93 verified mathematical, financial, medical, and scientific calculation tools."
+        canonicalPath="/calculators"
       />
       <Breadcrumbs items={[{ label: t('nav.calculators') }]} />
 

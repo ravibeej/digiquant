@@ -17,7 +17,7 @@ export const CategoryCollectionPage: React.FC<{ categoryId: string }> = ({ categ
   const category = CATEGORIES.find(c => c.id === categoryId) || CATEGORIES[0];
   const calculators = getCalculatorsByCategory(category.id);
   const seo = getCategorySeo(category, calculators.length);
-  const pageOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://digiquant.in';
+  const pageOrigin = 'https://digiquant.in';
   const canonicalPath = `/categories/${category.id}`;
 
   return (

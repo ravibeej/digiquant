@@ -63,7 +63,8 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       element.setAttribute('content', content);
     };
 
-    const normalizedPath = canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '');
+    const pathOnly = (canonicalPath || '/').split('?')[0].split('#')[0];
+    const normalizedPath = pathOnly === '/' ? '/' : pathOnly.replace(/\/+$/, '') || '/';
     const canonicalUrl = `https://digiquant.in${normalizedPath}`;
     const absoluteImage = image.startsWith('http') ? image : `https://digiquant.in${image.startsWith('/') ? '' : '/'}${image}`;
 
@@ -90,7 +91,11 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('property', 'og:title', formattedTitle);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:site_name', 'DigiQuant');
-    setMetaTag('property', 'og:url', canonicalUrl);
+    if (noindex) {
+      document.querySelector('meta[property="og:url"]')?.remove();
+    } else {
+      setMetaTag('property', 'og:url', canonicalUrl);
+    }
     setMetaTag('property', 'og:image', absoluteImage);
     setMetaTag('property', 'og:image:type', 'image/png');
     setMetaTag('property', 'og:image:width', '1200');
@@ -104,17 +109,20 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('name', 'twitter:image', absoluteImage);
     setMetaTag('name', 'twitter:image:alt', imageAlt);
 
-    // 6. Canonical Link
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute('href', canonicalUrl);
+    // 6. Canonical Link (never emit canonical on 404 / noindex pages)
+    if (noindex) {
+      document.querySelector('link[rel="canonical"]')?.remove();
+      document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(el => el.remove());
+    } else {
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute('href', canonicalUrl);
 
-    // 7. Hreflang alternate tags for India English & Hindi discovery
-    if (!noindex) {
+      // 7. Hreflang alternate tags for India English & Hindi discovery
       ['en-IN', 'hi-IN', 'x-default'].forEach(lang => {
         let alt = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
         if (!alt) {

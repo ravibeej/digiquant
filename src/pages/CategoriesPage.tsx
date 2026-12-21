@@ -17,6 +17,7 @@ export const CategoriesPage: React.FC = () => {
       <SEOHead
         title="Calculator Categories (10 Domains) | DigiQuant"
         description="Browse all 93 calculators categorized by Finance, Investment, Math, Health, Unit Conversion, Date/Time, Everyday, Business, Real Estate, and Statistics."
+        canonicalPath="/categories"
       />
       <Breadcrumbs items={[{ label: t('nav.categories') }]} />
 

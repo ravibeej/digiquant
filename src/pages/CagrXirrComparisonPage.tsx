@@ -47,6 +47,7 @@ export const CagrXirrComparisonPage: React.FC = () => {
       <SEOHead
         title="CAGR vs XIRR Return Comparison Tool | DigiQuant"
         description="Compare Compound Annual Growth Rate (CAGR) point-to-point returns against Extended Internal Rate of Return (XIRR) cash-flow weighted returns."
+        canonicalPath="/compare/cagr-vs-xirr"
       />
       <Breadcrumbs
         items={[

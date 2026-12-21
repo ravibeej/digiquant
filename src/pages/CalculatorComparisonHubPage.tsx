@@ -65,6 +65,7 @@ export const CalculatorComparisonHubPage: React.FC = () => {
       <SEOHead
         title="Calculator Comparison Hub & Strategy Models | DigiQuant"
         description="Side-by-side financial decision models: CAGR vs XIRR, Rent vs Buy, Loan Refinancing ROI, and SIP vs Lumpsum."
+        canonicalPath="/compare"
       />
       <Breadcrumbs items={[{ label: t('nav.comparison') }]} />
 

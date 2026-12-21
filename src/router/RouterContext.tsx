@@ -10,13 +10,20 @@ interface RouterContextType {
 
 const RouterContext = createContext<RouterContextType | undefined>(undefined);
 
+function normalizePath(rawPath: string): string {
+  const pathOnly = (rawPath || '/').split('?')[0].split('#')[0];
+  if (!pathOnly || pathOnly === '/') return '/';
+  const normalized = pathOnly.replace(/\/+$/, '');
+  return normalized || '/';
+}
+
 export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || '/');
+  const [currentPath, setCurrentPath] = useState<string>(() => normalizePath(window.location.pathname));
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname || '/');
+      setCurrentPath(normalizePath(window.location.pathname));
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -24,9 +31,10 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const navigate = useCallback((path: string) => {
-    if (path !== window.location.pathname) {
-      window.history.pushState({}, '', path);
-      setCurrentPath(path);
+    const nextPath = normalizePath(path);
+    if (nextPath !== normalizePath(window.location.pathname)) {
+      window.history.pushState({}, '', path.startsWith('/') ? path : `/${path}`);
+      setCurrentPath(nextPath);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);

@@ -113,9 +113,26 @@ function renderHtmlPage(template, page) {
   );
   html = replaceTag(
     html,
-    /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/?>/i,
-    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+    /<meta\s+name="robots"\s+content="[\s\S]*?"\s*\/?>/i,
+    page.noindex
+      ? `<meta name="robots" content="noindex, nofollow" />`
+      : `<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />`
   );
+  if (page.noindex) {
+    html = html.replace(/\s*<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/?>/gi, '');
+    html = html.replace(/\s*<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/gi, '');
+  } else {
+    html = replaceTag(
+      html,
+      /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/?>/i,
+      `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+    );
+    html = replaceTag(
+      html,
+      /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/i,
+      `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
+    );
+  }
   html = replaceTag(
     html,
     /<meta\s+property="og:site_name"\s+content="[\s\S]*?"\s*\/?>/i,
@@ -130,11 +147,6 @@ function renderHtmlPage(template, page) {
     html,
     /<meta\s+property="og:description"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:description" content="${escapeHtml(page.description)}" />`
-  );
-  html = replaceTag(
-    html,
-    /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/?>/i,
-    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
   );
   html = replaceTag(
     html,
@@ -177,12 +189,14 @@ function renderHtmlPage(template, page) {
     `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`
   );
 
-  // Clean previous hreflang alternates and inject fresh en-IN / hi-IN / x-default links
+  // Clean previous hreflang alternates and inject fresh en-IN / hi-IN / x-default links (skip on noindex/404)
   html = html.replace(/\s*<link[^>]*rel="alternate"[^>]*hreflang="[^"]*"[^>]*\/?>/gi, '');
-  const hreflangTags = ['en-IN', 'hi-IN', 'x-default']
-    .map(lang => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(canonicalUrl)}" />`)
-    .join('\n    ');
-  html = html.replace('</head>', `    ${hreflangTags}\n  </head>`);
+  if (!page.noindex) {
+    const hreflangTags = ['en-IN', 'hi-IN', 'x-default']
+      .map(lang => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(canonicalUrl)}" />`)
+      .join('\n    ');
+    html = html.replace('</head>', `    ${hreflangTags}\n  </head>`);
+  }
 
   // Remove any previously injected prerender JSON-LD to avoid duplicates
   html = html.replace(/\s*<script[^>]*data-prerender-seo="true"[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -696,6 +710,16 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     generatedCount += 1;
   }
 
-  console.log(`[seo-prerender] Generated ${generatedCount} static SEO HTML pages, sitemap.xml (${totalPageCount} URLs), and llms.txt in ${outDir}/ & public/`);
+  // 4. Genuine 404 Error Page for Cloudflare Workers ("not_found_handling": "404-page") & Apache ErrorDocument
+  const notFoundHtml = renderHtmlPage(template, {
+    path: '/404',
+    title: 'Page Not Found (404) | DigiQuant',
+    description: 'The calculator or URL path you requested does not exist or has been moved.',
+    noindex: true,
+    bodyHtml: `<main><h1>404 - Page Not Found</h1><p>The calculator or URL path you requested does not exist or has been moved.</p><nav aria-label="Recovery Links"><ul><li><a href="/">Back to Home</a></li><li><a href="/calculators">Browse All ${totalCalcCount} Calculators</a></li></ul></nav></main>`,
+  });
+  fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
+
+  console.log(`[seo-prerender] Generated ${generatedCount} static SEO HTML pages + 404.html, sitemap.xml (${totalPageCount} URLs), and llms.txt in ${outDir}/ & public/`);
   return generatedCount;
 }

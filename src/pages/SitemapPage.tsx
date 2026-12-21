@@ -81,10 +81,7 @@ export const SitemapPage: React.FC = () => {
   const totalIndexedPages = CORE_PAGES.length + 5 + CATEGORIES.length + CALCULATOR_REGISTRY.length;
   const visibleCalculatorCount = categorySections.reduce((acc, s) => acc + s.items.length, 0);
 
-  const origin =
-    typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : 'https://digiquant.in';
+  const origin = 'https://digiquant.in';
 
   const xmlSitemapUrl = `${origin}/sitemap.xml`;
 
