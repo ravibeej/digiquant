@@ -52,8 +52,8 @@ import { calculateFuelCost, calculateSplitBill, calculateElectricityCost, calcul
 import { calculateLoanPrepayment, calculateLoanRefinance } from '../engine/finance/loanAdvancedEngine';
 import { calculateEmergencyFund, calculateRetirementCorpus } from '../engine/finance/financialPlanningEngine';
 import { calculateAnnualizedReturn, calculateExpenseRatioImpact, calculateRealReturn } from '../engine/finance/advancedFinanceEngine';
-import { convertCurrency, CURRENCY_RATES } from '../engine/conversion/currencyEngine';
-import { ArrowRight, RotateCcw, AlertTriangle, ShieldCheck, BookOpen, ChevronDown } from 'lucide-react';
+import { convertCurrency, CURRENCY_RATES, fetchLiveCurrencyRates, getFallbackRatesMap, LiveRatesPayload } from '../engine/conversion/currencyEngine';
+import { ArrowRight, RotateCcw, ShieldCheck, BookOpen, ChevronDown, RefreshCw, ArrowLeftRight } from 'lucide-react';
 
 interface CalculationViewResult {
   title: string;
@@ -94,6 +94,30 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
   const [date2, setDate2] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [mathExpression, setMathExpression] = useState<string>('25 * (40 + 60) / 2');
   const [datasetText, setDatasetText] = useState<string>('12, 15, 18, 22, 25, 29, 31, 35, 42, 50');
+  const [fxData, setFxData] = useState<LiveRatesPayload>(() => ({
+    rates: getFallbackRatesMap(),
+    updatedAt: 'Checking live rates...',
+    fetchedAt: 0,
+    source: 'fallback',
+    provider: 'Reference',
+  }));
+  const [fxLoading, setFxLoading] = useState<boolean>(false);
+
+  const loadLiveFxRates = async (forceRefresh = false) => {
+    setFxLoading(true);
+    try {
+      const payload = await fetchLiveCurrencyRates(forceRefresh);
+      setFxData(payload);
+    } finally {
+      setFxLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (calculator.id === 'currency-converter') {
+      loadLiveFxRates(false);
+    }
+  }, [calculator.id]);
 
   // Specific default init per calculator
   useEffect(() => {
@@ -732,7 +756,13 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
       case 'currency-converter': {
         const fromCurr = str1 || 'USD';
         const toCurr = str2 || 'INR';
-        const res = convertCurrency(num1 || 1, fromCurr, toCurr);
+        const res = convertCurrency(num1 || 1, fromCurr, toCurr, fxData.rates);
+        const sourceLabel =
+          fxData.source === 'live'
+            ? `Live (${fxData.provider})`
+            : fxData.source === 'cached'
+              ? `Live Cached (${fxData.provider})`
+              : 'Offline Reference Rate';
         return {
           title: `Currency Exchange (${fromCurr} → ${toCurr})`,
           primaryValue: `${res.toCurrency.symbol}${res.convertedAmount.toLocaleString('en-IN')}`,
@@ -741,9 +771,9 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
           secondaryLabel: 'Exchange Rate',
           tertiaryValue: `1 ${toCurr} = ${res.fromCurrency.symbol}${res.inverseRate} ${fromCurr}`,
           tertiaryLabel: 'Inverse Exchange Rate',
-          summaryText: `${res.fromCurrency.flag} ${num1} ${fromCurr} = ${res.toCurrency.flag} ${res.toCurrency.symbol}${res.convertedAmount.toLocaleString('en-IN')} ${toCurr} (Rate: 1 ${fromCurr} = ₹${res.rate})`,
+          summaryText: `${res.fromCurrency.flag} ${num1} ${fromCurr} = ${res.toCurrency.flag} ${res.toCurrency.symbol}${res.convertedAmount.toLocaleString('en-IN')} ${toCurr} (Rate: 1 ${fromCurr} = ${res.toCurrency.symbol}${res.rate} ${toCurr})`,
           formula: `Amount (${toCurr}) = Amount (${fromCurr}) × Exchange Rate (${res.rate})`,
-          formulaExplanation: `Based on standard Forex reference benchmarks against INR. 1 ${res.fromCurrency.name} = ₹${res.fromCurrency.rateAgainstINR} INR, 1 ${res.toCurrency.name} = ₹${res.toCurrency.rateAgainstINR} INR.`,
+          formulaExplanation: `Source: ${sourceLabel} • Updated: ${fxData.updatedAt}. 1 ${res.fromCurrency.code} = ₹${res.fromCurrency.rateAgainstINR.toFixed(4)} INR, 1 ${res.toCurrency.code} = ₹${res.toCurrency.rateAgainstINR.toFixed(4)} INR.`,
           scheduleHeaders: [`${fromCurr} (${res.fromCurrency.flag})`, `${toCurr} (${res.toCurrency.flag})`, 'Conversion Rate'],
           schedule: res.quickConversions.map(qc => [
             `${res.fromCurrency.symbol}${qc.amount.toLocaleString()}`,
@@ -932,7 +962,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         return res;
       }
     }
-  }, [calculator.id, num1, num2, num3, num4, num5, str1, str2, str3, date1, date2, mathExpression, datasetText]);
+  }, [calculator.id, num1, num2, num3, num4, num5, str1, str2, str3, date1, date2, mathExpression, datasetText, fxData]);
 
   // Log calculation to History
   useEffect(() => {
@@ -1104,6 +1134,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
             mathExpression, setMathExpression,
             datasetText, setDatasetText,
             navigate,
+            fxData, fxLoading, loadLiveFxRates,
           })}
         </div>
 
@@ -1306,6 +1337,67 @@ function renderInputControls(id: string, s: any) {
           onChange={e => s.setDatasetText(e.target.value)}
           className="w-full font-mono text-xs p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
         />
+      </div>
+    );
+  }
+
+  if (id === 'currency-converter') {
+    const isLive = s.fxData.source === 'live' || s.fxData.source === 'cached';
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100">
+              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span>{s.fxLoading ? 'Updating live rates...' : isLive ? 'Live Exchange Rates' : 'Offline Reference Rates'}</span>
+            </div>
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+              {s.fxData.updatedAt}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={s.fxLoading}
+            onClick={() => s.loadLiveFxRates(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:border-indigo-400 disabled:opacity-50 flex-shrink-0 cursor-pointer"
+          >
+            <RefreshCw className={`w-3 h-3 ${s.fxLoading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <NumberInput id="input-val" label="Amount to Convert" value={s.num1} onChange={s.setNum1} min={0} />
+
+        <div className="space-y-2.5">
+          <SelectField
+            id="from-unit"
+            label="From Currency"
+            value={s.str1}
+            onChange={s.setStr1}
+            options={getUnitOptions(id)}
+          />
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                const prevFrom = s.str1;
+                s.setStr1(s.str2);
+                s.setStr2(prevFrom);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-500 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <span>Swap Currencies</span>
+            </button>
+          </div>
+          <SelectField
+            id="to-unit"
+            label="To Currency"
+            value={s.str2}
+            onChange={s.setStr2}
+            options={getUnitOptions(id)}
+          />
+        </div>
       </div>
     );
   }
