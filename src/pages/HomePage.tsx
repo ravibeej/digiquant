@@ -108,16 +108,12 @@ export const HomePage: React.FC = () => {
     <div className="space-y-16">
       {/* Search Engine Optimization Meta Tags */}
       <SEOHead
-        title="DigiQuant — No. 1 Calculator Website | 99 Free Pro Online Calculators"
-        description="India & World's No. 1 Calculator Website. 99 free calculators for Car EMI, Bike EMI, Home Loan EMI, Personal Loan, Tractor EMI, GST, SIP, Age, BMI & Currency."
+        title="DigiQuant – 99 Free Online Calculators | Finance, EMI, GST & More"
+        description="Use 99 free online calculators on DigiQuant. Calculate loan EMI, GST, SIP returns, investments, mathematics, health, unit conversions and more."
+        canonicalPath="/"
         keywords={[
-          'no 1 calculator website',
-          'no 1 calulater website',
-          'best calculator website',
-          'calculator website',
-          'calulater',
+          'free online calculators',
           'online calculator',
-          'free calculator',
           'gst calculator',
           'emi calculator',
           'car emi calculator',
@@ -129,9 +125,8 @@ export const HomePage: React.FC = () => {
           'sip calculator',
           'age calculator',
           'currency converter',
-          'indian calculator',
+          'bmi calculator',
           'percentage calculator',
-          'calci',
           'all in one calculator'
         ]}
       />
@@ -142,11 +137,26 @@ export const HomePage: React.FC = () => {
           '@context': 'https://schema.org',
           '@graph': [
             {
+              '@type': 'Organization',
+              '@id': 'https://digiquant.in/#organization',
+              name: 'DigiQuant',
+              url: 'https://digiquant.in/',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://digiquant.in/icon-512.png',
+                width: 512,
+                height: 512
+              },
+              email: 'digiqquant@gmail.com'
+            },
+            {
               '@type': 'WebSite',
               '@id': 'https://digiquant.in/#website',
-              url: 'https://digiquant.in',
-              name: 'DigiQuant - No. 1 Calculator Website',
-              description: 'India and Global No. 1 Free Online Calculator Platform with 99 verified calculation engines.',
+              url: 'https://digiquant.in/',
+              name: 'DigiQuant',
+              publisher: { '@id': 'https://digiquant.in/#organization' },
+              description: 'Use 99 free online calculators on DigiQuant. Calculate loan EMI, GST, SIP returns, investments, mathematics, health, unit conversions and more.',
+              inLanguage: ['en-IN', 'hi-IN'],
               potentialAction: {
                 '@type': 'SearchAction',
                 target: {
@@ -157,23 +167,33 @@ export const HomePage: React.FC = () => {
               }
             },
             {
+              '@type': 'WebPage',
+              '@id': 'https://digiquant.in/#webpage',
+              url: 'https://digiquant.in/',
+              name: 'DigiQuant – 99 Free Online Calculators | Finance, EMI, GST & More',
+              description: 'Use 99 free online calculators on DigiQuant. Calculate loan EMI, GST, SIP returns, investments, mathematics, health, unit conversions and more.',
+              isPartOf: { '@id': 'https://digiquant.in/#website' },
+              about: { '@id': 'https://digiquant.in/#organization' },
+              inLanguage: ['en-IN', 'hi-IN'],
+              primaryImageOfPage: {
+                '@type': 'ImageObject',
+                url: 'https://digiquant.in/og-image.png',
+                width: 1200,
+                height: 630
+              }
+            },
+            {
               '@type': 'WebApplication',
               '@id': 'https://digiquant.in/#webapp',
-              name: 'DigiQuant No. 1 Calculator Platform',
-              url: 'https://digiquant.in',
-              applicationCategory: 'BusinessApplication, FinanceApplication, EducationalApplication',
+              name: 'DigiQuant',
+              url: 'https://digiquant.in/',
+              applicationCategory: 'UtilitiesApplication',
               operatingSystem: 'All',
+              publisher: { '@id': 'https://digiquant.in/#organization' },
               offers: {
                 '@type': 'Offer',
                 price: '0',
                 priceCurrency: 'INR'
-              },
-              aggregateRating: {
-                '@type': 'AggregateRating',
-                ratingValue: '4.9',
-                ratingCount: '148500',
-                bestRating: '5',
-                worstRating: '1'
               }
             },
             {

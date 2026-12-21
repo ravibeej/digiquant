@@ -6,17 +6,17 @@ interface SEOHeadProps {
   canonicalPath?: string;
   keywords?: string[];
   type?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
 }
 
+const DEFAULT_OG_IMAGE = 'https://digiquant.in/og-image.png';
+const DEFAULT_IMAGE_ALT = 'DigiQuant — 99 Free Pro Online Calculators';
+
 const DEFAULT_KEYWORDS = [
-  'no 1 calculator website',
-  'no 1 calulater website',
-  'best calculator website',
-  'calculator',
-  'calulater',
-  'calci',
+  'free online calculators',
   'online calculator',
-  'free calculator',
   'gst calculator',
   'emi calculator',
   'car emi calculator',
@@ -33,7 +33,7 @@ const DEFAULT_KEYWORDS = [
   'scientific calculator',
   'all in one calculator',
   'indian calculator',
-  'digiquant'
+  'digiquant',
 ];
 
 export const SEOHead: React.FC<SEOHeadProps> = ({
@@ -42,16 +42,17 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   canonicalPath = window.location.pathname,
   keywords,
   type = 'website',
+  image = DEFAULT_OG_IMAGE,
+  imageAlt = DEFAULT_IMAGE_ALT,
+  noindex = false,
 }) => {
   useEffect(() => {
-    // Format formatted title ensuring branding & keywords
     const formattedTitle = title.includes('DigiQuant')
       ? title
-      : `${title} | No. 1 Calculator Website DigiQuant`;
+      : `${title} | DigiQuant`;
 
     document.title = formattedTitle;
 
-    // Helper to set or create meta tag
     const setMetaTag = (attribute: string, attrValue: string, content: string) => {
       let element = document.querySelector(`meta[${attribute}="${attrValue}"]`);
       if (!element) {
@@ -64,16 +65,23 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
     const normalizedPath = canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '');
     const canonicalUrl = `https://digiquant.in${normalizedPath}`;
+    const absoluteImage = image.startsWith('http') ? image : `https://digiquant.in${image.startsWith('/') ? '' : '/'}${image}`;
 
     // 1. Meta Description
     setMetaTag('name', 'description', description);
 
-    // 2. Meta Keywords (including user typo variations like 'calulater', 'calci')
+    // 2. Meta Keywords
     const combinedKeywords = Array.from(new Set([...(keywords || []), ...DEFAULT_KEYWORDS])).join(', ');
     setMetaTag('name', 'keywords', combinedKeywords);
 
     // 3. Robots & Author
-    setMetaTag('name', 'robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
+    setMetaTag(
+      'name',
+      'robots',
+      noindex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+    );
     setMetaTag('name', 'author', 'DigiQuant');
 
     // 4. OpenGraph Tags
@@ -81,13 +89,20 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     setMetaTag('property', 'og:locale', 'en_IN');
     setMetaTag('property', 'og:title', formattedTitle);
     setMetaTag('property', 'og:description', description);
-    setMetaTag('property', 'og:site_name', 'DigiQuant - No. 1 Calculator Website');
+    setMetaTag('property', 'og:site_name', 'DigiQuant');
     setMetaTag('property', 'og:url', canonicalUrl);
+    setMetaTag('property', 'og:image', absoluteImage);
+    setMetaTag('property', 'og:image:type', 'image/png');
+    setMetaTag('property', 'og:image:width', '1200');
+    setMetaTag('property', 'og:image:height', '630');
+    setMetaTag('property', 'og:image:alt', imageAlt);
 
     // 5. Twitter Card Tags
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', formattedTitle);
     setMetaTag('name', 'twitter:description', description);
+    setMetaTag('name', 'twitter:image', absoluteImage);
+    setMetaTag('name', 'twitter:image:alt', imageAlt);
 
     // 6. Canonical Link
     let canonical = document.querySelector('link[rel="canonical"]');
@@ -99,17 +114,19 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     canonical.setAttribute('href', canonicalUrl);
 
     // 7. Hreflang alternate tags for India English & Hindi discovery
-    ['en-IN', 'hi-IN', 'x-default'].forEach(lang => {
-      let alt = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
-      if (!alt) {
-        alt = document.createElement('link');
-        alt.setAttribute('rel', 'alternate');
-        alt.setAttribute('hreflang', lang);
-        document.head.appendChild(alt);
-      }
-      alt.setAttribute('href', canonicalUrl);
-    });
-  }, [title, description, canonicalPath, keywords, type]);
+    if (!noindex) {
+      ['en-IN', 'hi-IN', 'x-default'].forEach(lang => {
+        let alt = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+        if (!alt) {
+          alt = document.createElement('link');
+          alt.setAttribute('rel', 'alternate');
+          alt.setAttribute('hreflang', lang);
+          document.head.appendChild(alt);
+        }
+        alt.setAttribute('href', canonicalUrl);
+      });
+    }
+  }, [title, description, canonicalPath, keywords, type, image, imageAlt, noindex]);
 
   return null;
 };

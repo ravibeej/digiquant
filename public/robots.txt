@@ -1,4 +1,8 @@
+# DigiQuant.in — Search Engine Crawler Directives
 User-agent: *
 Allow: /
+Allow: /assets/
+Disallow: /api/
+Disallow: /admin/
 
 Sitemap: https://digiquant.in/sitemap.xml

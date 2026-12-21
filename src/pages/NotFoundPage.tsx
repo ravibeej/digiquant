@@ -8,7 +8,7 @@ export const NotFoundPage: React.FC = () => {
 
   return (
     <div className="py-24 text-center space-y-6 max-w-md mx-auto">
-      <SEOHead title="Page Not Found (404) | DigiQuant" description="The requested calculator or page was not found." />
+      <SEOHead title="Page Not Found (404) | DigiQuant" description="The requested calculator or page was not found." noindex={true} />
       <div className="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
         <AlertCircle className="w-8 h-8" />
       </div>

@@ -988,7 +988,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
     .filter(c => c.id !== calculator.id)
     .slice(0, 4);
 
-  const pageOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://digiquant.in';
+  const pageOrigin = 'https://digiquant.in';
   const mergedKeywords = useMemo(
     () => Array.from(new Set([...seo.keywords, ...calculator.keywords, ...calculator.synonyms])),
     [seo.keywords, calculator.keywords, calculator.synonyms]
@@ -1007,6 +1007,29 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
           '@context': 'https://schema.org',
           '@graph': [
             {
+              '@type': 'Organization',
+              '@id': `${pageOrigin}/#organization`,
+              name: 'DigiQuant',
+              url: `${pageOrigin}/`,
+              logo: {
+                '@type': 'ImageObject',
+                url: `${pageOrigin}/icon-512.png`,
+                width: 512,
+                height: 512,
+              },
+              email: 'digiqquant@gmail.com',
+            },
+            {
+              '@type': 'WebPage',
+              '@id': `${pageOrigin}${calculator.route}#webpage`,
+              url: `${pageOrigin}${calculator.route}`,
+              name: seo.title,
+              description: seo.description,
+              isPartOf: { '@id': `${pageOrigin}/#website` },
+              about: { '@id': `${pageOrigin}${calculator.route}#app` },
+              inLanguage: ['en-IN', 'hi-IN'],
+            },
+            {
               '@type': 'SoftwareApplication',
               '@id': `${pageOrigin}${calculator.route}#app`,
               name: calculator.name,
@@ -1016,11 +1039,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
               operatingSystem: 'All',
               description: seo.description,
               inLanguage: ['en-IN', 'hi-IN'],
-              publisher: {
-                '@type': 'Organization',
-                name: 'DigiQuant',
-                url: pageOrigin,
-              },
+              publisher: { '@id': `${pageOrigin}/#organization` },
               offers: {
                 '@type': 'Offer',
                 price: '0',

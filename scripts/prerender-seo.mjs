@@ -4,11 +4,14 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
 const SITE_ORIGIN = 'https://digiquant.in';
+const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png`;
+const LOGO_URL = `${SITE_ORIGIN}/icon-512.png`;
+const DEFAULT_LASTMOD = '2026-12-20';
+const CONTACT_EMAIL = 'digiqquant@gmail.com';
+
 const DEFAULT_KEYWORDS = [
-  'no 1 calculator website',
-  'best calculator website',
+  'free online calculators',
   'online calculator',
-  'free calculator',
   'gst calculator',
   'emi calculator',
   'car emi calculator',
@@ -28,6 +31,20 @@ const DEFAULT_KEYWORDS = [
   'digiquant',
 ];
 
+const HIGH_PRIORITY_DAILY = new Set(['currency-converter']);
+const HIGH_PRIORITY_WEEKLY = new Set([
+  'emi-calculator',
+  'car-emi-calculator',
+  'bike-emi-calculator',
+  'home-loan-emi-calculator',
+  'personal-loan-emi-calculator',
+  'tractor-emi-calculator',
+  'gst-calculator',
+  'sip-calculator',
+  'bmi-calculator',
+  'age-calculator',
+]);
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -35,6 +52,15 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
 
 function safeJsonLd(data) {
@@ -48,12 +74,29 @@ function replaceTag(html, regex, replacement) {
   return html.replace('</head>', `    ${replacement}\n  </head>`);
 }
 
+function buildOrgNode() {
+  return {
+    '@type': 'Organization',
+    '@id': `${SITE_ORIGIN}/#organization`,
+    name: 'DigiQuant',
+    url: `${SITE_ORIGIN}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: LOGO_URL,
+      width: 512,
+      height: 512,
+    },
+    email: CONTACT_EMAIL,
+  };
+}
+
 function renderHtmlPage(template, page) {
   const canonicalUrl = `${SITE_ORIGIN}${page.path === '/' ? '/' : page.path}`;
   const fullTitle = page.title.includes('DigiQuant')
     ? page.title
     : `${page.title} | DigiQuant`;
   const keywordsStr = Array.from(new Set([...(page.keywords || []), ...DEFAULT_KEYWORDS])).join(', ');
+  const imageAlt = page.imageAlt || `${fullTitle}`;
 
   let html = template;
 
@@ -72,6 +115,11 @@ function renderHtmlPage(template, page) {
     html,
     /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/?>/i,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:site_name"\s+content="[\s\S]*?"\s*\/?>/i,
+    `<meta property="og:site_name" content="DigiQuant" />`
   );
   html = replaceTag(
     html,
@@ -95,6 +143,16 @@ function renderHtmlPage(template, page) {
   );
   html = replaceTag(
     html,
+    /<meta\s+property="og:image"\s+content="[\s\S]*?"\s*\/?>/i,
+    `<meta property="og:image" content="${escapeHtml(OG_IMAGE_URL)}" />`
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:image:alt"\s+content="[\s\S]*?"\s*\/?>/i,
+    `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />`
+  );
+  html = replaceTag(
+    html,
     /<meta\s+name="author"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta name="author" content="DigiQuant" />`
   );
@@ -107,6 +165,16 @@ function renderHtmlPage(template, page) {
     html,
     /<meta\s+name="twitter:description"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:image"\s+content="[\s\S]*?"\s*\/?>/i,
+    `<meta name="twitter:image" content="${escapeHtml(OG_IMAGE_URL)}" />`
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:image:alt"\s+content="[\s\S]*?"\s*\/?>/i,
+    `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`
   );
 
   // Clean previous hreflang alternates and inject fresh en-IN / hi-IN / x-default links
@@ -146,6 +214,89 @@ function writeRouteHtml(distDir, routePath, html) {
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
 }
 
+function generateSitemapXml(coreRoutes, categories, calculators) {
+  const seen = new Set();
+  const entries = [];
+
+  const pushEntry = (routePath, priority, changefreq, lastmod = DEFAULT_LASTMOD) => {
+    const clean = routePath === '/' ? '/' : routePath.replace(/\/+$/, '');
+    const loc = `${SITE_ORIGIN}${clean}`;
+    if (seen.has(loc)) return;
+    seen.add(loc);
+    entries.push(
+      `  <url><loc>${escapeXml(loc)}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority><changefreq>${changefreq}</changefreq></url>`
+    );
+  };
+
+  for (const r of coreRoutes) {
+    pushEntry(r.path, r.priority, r.changefreq);
+  }
+  for (const cat of categories) {
+    pushEntry(`/categories/${cat.id}`, '0.85', 'weekly');
+  }
+  for (const calc of calculators) {
+    const priority = HIGH_PRIORITY_DAILY.has(calc.id) || HIGH_PRIORITY_WEEKLY.has(calc.id)
+      ? '0.95'
+      : calc.popular
+        ? '0.9'
+        : '0.8';
+    const changefreq = HIGH_PRIORITY_DAILY.has(calc.id)
+      ? 'daily'
+      : HIGH_PRIORITY_WEEKLY.has(calc.id)
+        ? 'weekly'
+        : 'monthly';
+    pushEntry(calc.route, priority, changefreq);
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
+}
+
+function generateLlmsTxt(categories, calcByCategory, totalCalcCount) {
+  const lines = [
+    '# DigiQuant',
+    '',
+    `> DigiQuant (${SITE_ORIGIN}/) is a free, privacy-first online calculator platform offering ${totalCalcCount} client-side calculators across ${categories.length} categories including Finance, Vehicle & Home Loan EMI, GST, Investments, Mathematics, Health, Unit & Currency Conversion, Date & Time, Everyday Life, Business, Real Estate, and Statistics.`,
+    '',
+    '## Key Facts',
+    '- Website: https://digiquant.in/',
+    '- Brand: DigiQuant',
+    `- Tagline: ${totalCalcCount} Free Pro Online Calculators`,
+    '- Privacy: Calculations execute locally in the user browser without storing personal or financial inputs on a server.',
+    '- Currency Converter: Uses live free public exchange rate APIs (ExchangeRate-API with jsDelivr Currency API fallback) and offline reference fallback.',
+    '- Sitemap (XML): https://digiquant.in/sitemap.xml',
+    '- Sitemap (HTML): https://digiquant.in/sitemap',
+    `- Contact: ${CONTACT_EMAIL}`,
+    '',
+    '## Important Website Pages',
+    '- [Home](https://digiquant.in/): Main calculator hub and instant search.',
+    '- [All Calculators](https://digiquant.in/calculators): Complete directory of all calculators.',
+    '- [Categories](https://digiquant.in/categories): Browse calculators across 10 domains.',
+    '- [Comparison Hub](https://digiquant.in/compare): Side-by-side financial comparisons.',
+    '- [CAGR vs XIRR](https://digiquant.in/compare/cagr-vs-xirr): Guide comparing CAGR and XIRR returns.',
+    '- [HTML Sitemap](https://digiquant.in/sitemap): Complete clickable site index.',
+    '- [About DigiQuant](https://digiquant.in/about): Platform overview and engineering principles.',
+    '- [Compliance](https://digiquant.in/compliance): Governance and regulatory disclosures.',
+    '- [Privacy Policy](https://digiquant.in/privacy): Client-side privacy and cookie disclosures.',
+    '- [Terms of Service](https://digiquant.in/terms): Terms of use for digiquant.in.',
+    '- [Disclaimer](https://digiquant.in/disclaimer): Informational and estimation disclaimers.',
+    '',
+    '## Calculator Categories & Public URLs',
+  ];
+
+  for (const cat of categories) {
+    const tools = calcByCategory.get(cat.id) || [];
+    lines.push('');
+    lines.push(`### ${cat.name} (${SITE_ORIGIN}/categories/${cat.id})`);
+    lines.push(cat.description);
+    for (const tool of tools) {
+      lines.push(`- [${tool.name}](${SITE_ORIGIN}${tool.route}): ${tool.description}`);
+    }
+  }
+
+  lines.push('');
+  return lines.join('\n');
+}
+
 async function loadRegistries(rootDir) {
   const tempFile = path.join(rootDir, 'node_modules', '.cache', 'digiquant-seo-bundle.mjs');
   fs.mkdirSync(path.dirname(tempFile), { recursive: true });
@@ -180,6 +331,7 @@ async function loadRegistries(rootDir) {
 
 export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'dist') {
   const distDir = path.resolve(rootDir, outDir);
+  const publicDir = path.resolve(rootDir, 'public');
   const indexHtmlPath = path.join(distDir, 'index.html');
   if (!fs.existsSync(indexHtmlPath)) {
     throw new Error(`Missing built index.html at ${indexHtmlPath}`);
@@ -201,36 +353,54 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
 
   const categoryById = new Map(CATEGORIES.map(c => [c.id, c]));
 
-  let generatedCount = 0;
-
   const totalCalcCount = CALCULATOR_REGISTRY.length;
   const totalCatCount = CATEGORIES.length;
-  const totalPageCount = 11 + totalCatCount + totalCalcCount;
+  const coreRoutesMeta = [
+    { path: '/', priority: '1.0', changefreq: 'weekly' },
+    { path: '/calculators', priority: '0.9', changefreq: 'weekly' },
+    { path: '/categories', priority: '0.9', changefreq: 'weekly' },
+    { path: '/compare', priority: '0.8', changefreq: 'monthly' },
+    { path: '/compare/cagr-vs-xirr', priority: '0.8', changefreq: 'monthly' },
+    { path: '/sitemap', priority: '0.8', changefreq: 'weekly' },
+    { path: '/about', priority: '0.6', changefreq: 'monthly' },
+    { path: '/compliance', priority: '0.5', changefreq: 'monthly' },
+    { path: '/privacy', priority: '0.4', changefreq: 'yearly' },
+    { path: '/terms', priority: '0.4', changefreq: 'yearly' },
+    { path: '/disclaimer', priority: '0.4', changefreq: 'yearly' },
+  ];
+  const totalPageCount = coreRoutesMeta.length + totalCatCount + totalCalcCount;
+
+  // Auto-generate canonical sitemap.xml and llms.txt in both dist/ and public/
+  const sitemapXml = generateSitemapXml(coreRoutesMeta, CATEGORIES, CALCULATOR_REGISTRY);
+  const llmsTxt = generateLlmsTxt(CATEGORIES, calcByCategory, totalCalcCount);
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+  fs.writeFileSync(path.join(distDir, 'llms.txt'), llmsTxt, 'utf8');
+  if (fs.existsSync(publicDir)) {
+    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
+    fs.writeFileSync(path.join(publicDir, 'llms.txt'), llmsTxt, 'utf8');
+  }
+
+  let generatedCount = 0;
 
   // 1. Core & Legal Pages (11)
   const corePages = [
     {
       path: '/',
-      title: `DigiQuant — No. 1 Calculator Website | ${totalCalcCount} Free Pro Online Calculators`,
-      description: `India & World's No. 1 Calculator Website. ${totalCalcCount} free calculators for Car EMI, Bike EMI, Home Loan EMI, Personal Loan, Tractor EMI, GST, SIP, BMI, Age & Currency.`,
-      keywords: ['no 1 calculator website', 'emi calculator', 'car emi calculator', 'bike emi calculator', 'home loan emi calculator', 'sip calculator', 'gst calculator', 'bmi calculator', 'digiquant'],
+      title: `DigiQuant – ${totalCalcCount} Free Online Calculators | Finance, EMI, GST & More`,
+      description: `Use ${totalCalcCount} free online calculators on DigiQuant. Calculate loan EMI, GST, SIP returns, investments, mathematics, health, unit conversions and more.`,
+      keywords: ['free online calculators', 'emi calculator', 'car emi calculator', 'bike emi calculator', 'home loan emi calculator', 'sip calculator', 'gst calculator', 'currency converter', 'bmi calculator', 'digiquant'],
       schema: {
         '@context': 'https://schema.org',
         '@graph': [
-          {
-            '@type': 'Organization',
-            '@id': `${SITE_ORIGIN}/#organization`,
-            name: 'DigiQuant',
-            url: `${SITE_ORIGIN}/`,
-            email: 'digiqquant@gmail.com',
-          },
+          buildOrgNode(),
           {
             '@type': 'WebSite',
             '@id': `${SITE_ORIGIN}/#website`,
             url: `${SITE_ORIGIN}/`,
-            name: 'DigiQuant - No. 1 Calculator Website',
+            name: 'DigiQuant',
             publisher: { '@id': `${SITE_ORIGIN}/#organization` },
-            description: `${totalCalcCount} free online calculators for Car EMI, Bike EMI, Home Loan EMI, Finance, Investment, Math, Health, Conversion, Business, Real Estate & Statistics.`,
+            description: `Use ${totalCalcCount} free online calculators on DigiQuant. Calculate loan EMI, GST, SIP returns, investments, mathematics, health, unit conversions and more.`,
+            inLanguage: ['en-IN', 'hi-IN'],
             potentialAction: {
               '@type': 'SearchAction',
               target: {
@@ -241,17 +411,34 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
             },
           },
           {
+            '@type': 'WebPage',
+            '@id': `${SITE_ORIGIN}/#webpage`,
+            url: `${SITE_ORIGIN}/`,
+            name: `DigiQuant – ${totalCalcCount} Free Online Calculators | Finance, EMI, GST & More`,
+            description: `Use ${totalCalcCount} free online calculators on DigiQuant. Calculate loan EMI, GST, SIP returns, investments, mathematics, health, unit conversions and more.`,
+            isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+            about: { '@id': `${SITE_ORIGIN}/#organization` },
+            inLanguage: ['en-IN', 'hi-IN'],
+            primaryImageOfPage: {
+              '@type': 'ImageObject',
+              url: OG_IMAGE_URL,
+              width: 1200,
+              height: 630,
+            },
+          },
+          {
             '@type': 'WebApplication',
             '@id': `${SITE_ORIGIN}/#webapp`,
-            name: 'DigiQuant Calculator Platform',
+            name: 'DigiQuant',
             url: `${SITE_ORIGIN}/`,
-            applicationCategory: 'FinanceApplication',
+            applicationCategory: 'UtilitiesApplication',
             operatingSystem: 'All',
+            publisher: { '@id': `${SITE_ORIGIN}/#organization` },
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
           },
         ],
       },
-      bodyHtml: `<main><h1>DigiQuant — ${totalCalcCount} Free Online Calculators</h1><p>High-precision calculators for Car Loan EMI, Bike &amp; Two-Wheeler EMI, Home Loan EMI, Personal Loan EMI, Tractor EMI, GST, SIP, Math, Health, Unit Converters, Business, Real Estate, and Statistics.</p><nav aria-label="Popular EMI Calculators"><ul><li><a href="/calculators/emi-calculator">EMI Calculator (All Loans)</a></li><li><a href="/calculators/car-emi-calculator">Car Loan EMI Calculator</a></li><li><a href="/calculators/bike-emi-calculator">Bike &amp; Two-Wheeler EMI Calculator</a></li><li><a href="/calculators/home-loan-emi-calculator">Home Loan EMI Calculator</a></li><li><a href="/calculators/personal-loan-emi-calculator">Personal Loan EMI Calculator</a></li><li><a href="/calculators/tractor-emi-calculator">Tractor &amp; Commercial Vehicle EMI Calculator</a></li></ul></nav><nav aria-label="Categories"><ul>${CATEGORIES.map(c => `<li><a href="/categories/${escapeHtml(c.id)}">${escapeHtml(c.name)} Calculators</a></li>`).join('')}</ul></nav></main>`,
+      bodyHtml: `<main><h1>DigiQuant — ${totalCalcCount} Free Online Calculators</h1><p>Use ${totalCalcCount} free online calculators on DigiQuant for Car Loan EMI, Bike &amp; Two-Wheeler EMI, Home Loan EMI, Personal Loan EMI, Tractor EMI, GST, SIP, Math, Health, Live Currency Conversion, Unit Converters, Business, Real Estate, and Statistics.</p><nav aria-label="Popular EMI Calculators"><ul><li><a href="/calculators/emi-calculator">EMI Calculator (All Loans)</a></li><li><a href="/calculators/car-emi-calculator">Car Loan EMI Calculator</a></li><li><a href="/calculators/bike-emi-calculator">Bike &amp; Two-Wheeler EMI Calculator</a></li><li><a href="/calculators/home-loan-emi-calculator">Home Loan EMI Calculator</a></li><li><a href="/calculators/personal-loan-emi-calculator">Personal Loan EMI Calculator</a></li><li><a href="/calculators/tractor-emi-calculator">Tractor &amp; Commercial Vehicle EMI Calculator</a></li></ul></nav><nav aria-label="Categories"><ul>${CATEGORIES.map(c => `<li><a href="/categories/${escapeHtml(c.id)}">${escapeHtml(c.name)} Calculators</a></li>`).join('')}</ul></nav></main>`,
     },
     {
       path: '/calculators',
@@ -326,7 +513,33 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
   ];
 
   for (const page of corePages) {
-    writeRouteHtml(distDir, page.path, renderHtmlPage(template, page));
+    const schema = page.schema || {
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildOrgNode(),
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE_ORIGIN}${page.path}#webpage`,
+          url: `${SITE_ORIGIN}${page.path}`,
+          name: page.title,
+          description: page.description,
+          isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+          publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+          inLanguage: ['en-IN', 'hi-IN'],
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            ...(page.path !== '/'
+              ? [{ '@type': 'ListItem', position: 2, name: page.title.split('—')[0].trim(), item: `${SITE_ORIGIN}${page.path}` }]
+              : []),
+          ],
+        },
+      ],
+    };
+
+    writeRouteHtml(distDir, page.path, renderHtmlPage(template, { ...page, schema }));
     generatedCount += 1;
   }
 
@@ -338,6 +551,16 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     const schema = {
       '@context': 'https://schema.org',
       '@graph': [
+        buildOrgNode(),
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE_ORIGIN}${routePath}#webpage`,
+          url: `${SITE_ORIGIN}${routePath}`,
+          name: seo.title,
+          description: seo.description,
+          isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+          inLanguage: ['en-IN', 'hi-IN'],
+        },
         {
           '@type': 'CollectionPage',
           name: `${cat.name} Calculators`,
@@ -383,7 +606,7 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     generatedCount += 1;
   }
 
-  // 3. Individual Calculator Pages (94)
+  // 3. Individual Calculator Pages (99)
   for (const calc of CALCULATOR_REGISTRY) {
     const cat = categoryById.get(calc.category) || CATEGORIES[0];
     const seo = getCalculatorSeo(calc);
@@ -392,14 +615,27 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     const schema = {
       '@context': 'https://schema.org',
       '@graph': [
+        buildOrgNode(),
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE_ORIGIN}${calc.route}#webpage`,
+          url: `${SITE_ORIGIN}${calc.route}`,
+          name: seo.title,
+          description: seo.description,
+          isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+          about: { '@id': `${SITE_ORIGIN}${calc.route}#app` },
+          inLanguage: ['en-IN', 'hi-IN'],
+        },
         {
           '@type': 'SoftwareApplication',
+          '@id': `${SITE_ORIGIN}${calc.route}#app`,
           name: `${calc.name} — DigiQuant`,
           url: `${SITE_ORIGIN}${calc.route}`,
           applicationCategory: seo.applicationCategory,
           operatingSystem: 'All',
           inLanguage: ['en-IN', 'hi-IN'],
           description: seo.description,
+          publisher: { '@id': `${SITE_ORIGIN}/#organization` },
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -460,6 +696,6 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     generatedCount += 1;
   }
 
-  console.log(`[seo-prerender] Generated ${generatedCount} static SEO HTML pages in ${outDir}/`);
+  console.log(`[seo-prerender] Generated ${generatedCount} static SEO HTML pages, sitemap.xml (${totalPageCount} URLs), and llms.txt in ${outDir}/ & public/`);
   return generatedCount;
 }
