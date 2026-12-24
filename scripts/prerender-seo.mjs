@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 const SITE_ORIGIN = 'https://digiquant.in';
 const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png`;
 const LOGO_URL = `${SITE_ORIGIN}/icon-512.png`;
-const DEFAULT_LASTMOD = '2026-12-20';
+const DEFAULT_LASTMOD = '2026-12-23';
 const CONTACT_EMAIL = 'digiqquant@gmail.com';
 
 const DEFAULT_KEYWORDS = [
@@ -318,6 +318,7 @@ function generateLlmsTxt(categories, calcByCategory, totalCalcCount, guides = []
     '- [CAGR vs XIRR](https://digiquant.in/compare/cagr-vs-xirr): Guide comparing CAGR and XIRR returns.',
     '- [HTML Sitemap](https://digiquant.in/sitemap): Complete clickable site index.',
     '- [About DigiQuant](https://digiquant.in/about): Platform overview and engineering principles.',
+    '- [Contact Us](https://digiquant.in/contact): Reach founder Dipesh Kushwaha for feedback, formula corrections, and inquiries.',
     '- [Compliance](https://digiquant.in/compliance): Governance and regulatory disclosures.',
     '- [Privacy Policy](https://digiquant.in/privacy): Client-side privacy and cookie disclosures.',
     '- [Terms of Service](https://digiquant.in/terms): Terms of use for digiquant.in.',
@@ -509,7 +510,7 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     {
       path: '/categories',
       title: `Calculator Categories (${totalCatCount} Domains) | DigiQuant`,
-      description: `Explore all ${totalCalcCount} calculators organized across ${totalCatCount} domains: Finance & Banking, Investment & Wealth, Mathematics, Health & Fitness, Unit Converters, Date & Time, Everyday, Business, Real Estate & Statistics.`,
+      description: `Explore all ${totalCalcCount} free calculators across ${totalCatCount} domains: Finance, Investments, Math, Health, Unit Converters, Date & Time, Business, Real Estate & Stats.`,
       keywords: ['calculator categories', 'finance calculators', 'math calculators', 'health calculators', 'unit converters'],
       bodyHtml: `<main><h1>Calculator Categories</h1><ul>${CATEGORIES.map(c => `<li><a href="/categories/${escapeHtml(c.id)}">${escapeHtml(c.name)}</a> — ${escapeHtml(c.description)}</li>`).join('')}</ul></main>`,
     },
@@ -555,17 +556,33 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
       keywords: ['contact digiquant', 'digiquant email', 'dipesh kushwaha digiquant', 'calculator support'],
       schema: {
         '@context': 'https://schema.org',
-        '@type': 'ContactPage',
-        name: 'Contact DigiQuant',
-        url: `${SITE_ORIGIN}/contact`,
-        description: 'Contact DigiQuant and Founder & Developer Dipesh Kushwaha for feedback, formula corrections, and inquiries.',
-        mainEntity: {
-          '@type': 'Person',
-          name: 'Dipesh Kushwaha',
-          jobTitle: 'Founder & Developer',
-          email: CONTACT_EMAIL,
-          worksFor: { '@id': `${SITE_ORIGIN}/#organization` },
-        },
+        '@graph': [
+          buildOrgNode(),
+          {
+            '@type': 'ContactPage',
+            '@id': `${SITE_ORIGIN}/contact#webpage`,
+            name: 'Contact DigiQuant',
+            url: `${SITE_ORIGIN}/contact`,
+            description: 'Contact DigiQuant and Founder & Developer Dipesh Kushwaha for feedback, formula corrections, and inquiries.',
+            isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+            publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+            inLanguage: ['en-IN', 'hi-IN'],
+            mainEntity: {
+              '@type': 'Person',
+              name: 'Dipesh Kushwaha',
+              jobTitle: 'Founder & Developer',
+              email: CONTACT_EMAIL,
+              worksFor: { '@id': `${SITE_ORIGIN}/#organization` },
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'Contact Us', item: `${SITE_ORIGIN}/contact` },
+            ],
+          },
+        ],
       },
       bodyHtml: `<main><h1>Contact DigiQuant</h1><p>Reach out directly to <strong>Dipesh Kushwaha</strong>, Founder &amp; Developer (Creator of DigiQuant — Financial Technology &amp; Quantitative Solutions).</p><p>Email: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p></main>`,
     },
