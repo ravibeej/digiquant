@@ -53,7 +53,11 @@ import { calculateLoanPrepayment, calculateLoanRefinance } from '../engine/finan
 import { calculateEmergencyFund, calculateRetirementCorpus } from '../engine/finance/financialPlanningEngine';
 import { calculateAnnualizedReturn, calculateExpenseRatioImpact, calculateRealReturn } from '../engine/finance/advancedFinanceEngine';
 import { convertCurrency, CURRENCY_RATES, fetchLiveCurrencyRates, getFallbackRatesMap, LiveRatesPayload } from '../engine/conversion/currencyEngine';
-import { ArrowRight, RotateCcw, ShieldCheck, BookOpen, ChevronDown, RefreshCw, ArrowLeftRight } from 'lucide-react';
+import { calculateExtraCalculator, getExtraDefaults, getExtraInputSchema, getExtraUnitOptions } from '../engine/extraCalculators';
+import { getCalculatorGuide } from '../registry/calculatorGuides';
+import { getCalculatorArticleMedia } from '../registry/calculatorArticleMedia';
+import { CalculatorArticle } from '../components/results/CalculatorArticle';
+import { ArrowRight, RotateCcw, ShieldCheck, ChevronDown, RefreshCw, ArrowLeftRight, Calculator } from 'lucide-react';
 
 interface CalculationViewResult {
   title: string;
@@ -266,6 +270,56 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
     } else if (calculator.id === 'permutation-calculator' || calculator.id === 'combination-calculator') {
       setNum1(10);
       setNum2(3);
+    } else if (calculator.id === 'fraction-calculator') {
+      setNum1(1);
+      setNum2(2);
+      setNum3(1);
+      setNum4(4);
+      setStr1('+');
+    } else if (calculator.id === 'ratio-calculator') {
+      setNum1(16);
+      setNum2(9);
+    } else if (calculator.id === 'retirement-corpus-calculator') {
+      setNum1(30);
+      setNum2(60);
+      setNum3(85);
+      setNum4(50000);
+    } else if (calculator.id === 'length-converter') {
+      setNum1(1);
+      setStr1('m');
+      setStr2('ft');
+    } else if (calculator.id === 'weight-converter') {
+      setNum1(1);
+      setStr1('kg');
+      setStr2('lb');
+    } else if (calculator.id === 'temperature-converter') {
+      setNum1(100);
+      setStr1('C');
+      setStr2('F');
+    } else if (calculator.id === 'date-difference-calculator' || calculator.id === 'business-days-calculator') {
+      setDate1(new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().split('T')[0]);
+      setDate2(new Date().toISOString().split('T')[0]);
+    } else if (
+      calculator.id === 'standard-deviation-calculator' ||
+      calculator.id === 'variance-calculator' ||
+      calculator.id === 'statistical-data-analysis'
+    ) {
+      setDatasetText('12, 15, 18, 22, 25, 29, 31, 35, 42, 50');
+    } else {
+      const extraDefaults = getExtraDefaults(calculator.id);
+      if (extraDefaults) {
+        if (extraDefaults.num1 !== undefined) setNum1(extraDefaults.num1);
+        if (extraDefaults.num2 !== undefined) setNum2(extraDefaults.num2);
+        if (extraDefaults.num3 !== undefined) setNum3(extraDefaults.num3);
+        if (extraDefaults.num4 !== undefined) setNum4(extraDefaults.num4);
+        if (extraDefaults.num5 !== undefined) setNum5(extraDefaults.num5);
+        if (extraDefaults.str1 !== undefined) setStr1(extraDefaults.str1);
+        if (extraDefaults.str2 !== undefined) setStr2(extraDefaults.str2);
+        if (extraDefaults.str3 !== undefined) setStr3(extraDefaults.str3);
+        if (extraDefaults.date1 !== undefined) setDate1(extraDefaults.date1);
+        if (extraDefaults.date2 !== undefined) setDate2(extraDefaults.date2);
+        if (extraDefaults.datasetText !== undefined) setDatasetText(extraDefaults.datasetText);
+      }
     }
   }, [calculator.id]);
 
@@ -640,7 +694,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         };
       }
       case 'roi-calculator': {
-        const res = calculateROI(num1, num2);
+        const res = calculateROI(num2, num1);
         return {
           title: 'Return on Investment (ROI)',
           primaryValue: `${res.roiPercent}%`,
@@ -956,10 +1010,13 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         };
       }
 
-      // Default generic fallback
+      // All remaining 51 verified calculators via dedicated engine module
       default: {
-        const res = calculatePercentageOrGeneric(calculator.id, num1, num2, num3);
-        return res;
+        const extra = calculateExtraCalculator(calculator.id, {
+          num1, num2, num3, num4, num5, str1, str2, str3, date1, datasetText,
+        });
+        if (extra) return extra;
+        return calculatePercentageOrGeneric(calculator.id, num1, num2, num3);
       }
     }
   }, [calculator.id, num1, num2, num3, num4, num5, str1, str2, str3, date1, date2, mathExpression, datasetText, fxData]);
@@ -979,6 +1036,7 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
 
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const seo = useMemo(() => getCalculatorSeo(calculator), [calculator]);
+  const guide = useMemo(() => getCalculatorGuide(calculator), [calculator]);
   const categoryInfo = useMemo(
     () => CATEGORIES.find(c => c.id === calculator.category),
     [calculator.category]
@@ -994,6 +1052,8 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
     [seo.keywords, calculator.keywords, calculator.synonyms]
   );
 
+  const articleMedia = useMemo(() => getCalculatorArticleMedia(calculator), [calculator]);
+
   return (
     <div className="space-y-10">
       <SEOHead
@@ -1001,6 +1061,8 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         description={seo.description}
         canonicalPath={calculator.route}
         keywords={mergedKeywords}
+        image={`${pageOrigin}${articleMedia.heroPhoto.src}`}
+        imageAlt={articleMedia.heroPhoto.alt}
       />
       <StructuredData
         data={{
@@ -1127,9 +1189,24 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
             </h2>
             <button
               onClick={() => {
-                setNum1(100000);
-                setNum2(8.5);
-                setNum3(5);
+                const extraDefaults = getExtraDefaults(calculator.id);
+                if (extraDefaults) {
+                  if (extraDefaults.num1 !== undefined) setNum1(extraDefaults.num1);
+                  if (extraDefaults.num2 !== undefined) setNum2(extraDefaults.num2);
+                  if (extraDefaults.num3 !== undefined) setNum3(extraDefaults.num3);
+                  if (extraDefaults.num4 !== undefined) setNum4(extraDefaults.num4);
+                  if (extraDefaults.num5 !== undefined) setNum5(extraDefaults.num5);
+                  if (extraDefaults.str1 !== undefined) setStr1(extraDefaults.str1);
+                  if (extraDefaults.str2 !== undefined) setStr2(extraDefaults.str2);
+                  if (extraDefaults.str3 !== undefined) setStr3(extraDefaults.str3);
+                  if (extraDefaults.date1 !== undefined) setDate1(extraDefaults.date1);
+                  if (extraDefaults.date2 !== undefined) setDate2(extraDefaults.date2);
+                  if (extraDefaults.datasetText !== undefined) setDatasetText(extraDefaults.datasetText);
+                } else {
+                  setNum1(100000);
+                  setNum2(8.5);
+                  setNum3(5);
+                }
               }}
               className="text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1"
             >
@@ -1230,20 +1307,17 @@ export const CalculatorViewPage: React.FC<{ calculator: CalculatorItem }> = ({ c
         </div>
       </div>
 
-      {/* Dedicated Per-Calculator SEO Guide & FAQs */}
-      <section className="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-6 no-print">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
-          <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
-            <BookOpen className="w-4 h-4" />
-            <span className="text-xs font-bold uppercase tracking-wider">Calculator Guide</span>
-          </div>
-          <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-            {seo.h2Heading}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            {seo.seoOverview}
-          </p>
-        </div>
+      {/* Dedicated Per-Calculator Photo-Illustrated Article & FAQs */}
+      <section className="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-8 no-print">
+        <CalculatorArticle
+          calculator={calculator}
+          categoryName={categoryInfo?.name || calculator.category}
+          h2Heading={seo.h2Heading}
+          seoOverview={seo.seoOverview}
+          guide={guide}
+          liveFormula={calculation.formula}
+          liveFormulaNote={calculation.formulaExplanation}
+        />
 
         {seo.faqs.length > 0 && (
           <div className="space-y-3">
@@ -1421,7 +1495,7 @@ function renderInputControls(id: string, s: any) {
     );
   }
 
-  if (id.includes('converter')) {
+  if (id.includes('converter') && id !== 'time-zone-converter') {
     return (
       <div className="space-y-4">
         <NumberInput id="input-val" label="Value to Convert" value={s.num1} onChange={s.setNum1} />
@@ -1924,6 +1998,103 @@ function renderInputControls(id: string, s: any) {
     );
   }
 
+  // Dedicated controls for the 51 additional calculators
+  const extraSchema = getExtraInputSchema(id);
+  if (extraSchema) {
+    const getSetter = (k: 'num1' | 'num2' | 'num3' | 'num4' | 'num5') => {
+      if (k === 'num1') return s.setNum1;
+      if (k === 'num2') return s.setNum2;
+      if (k === 'num3') return s.setNum3;
+      if (k === 'num4') return s.setNum4;
+      return s.setNum5;
+    };
+    return (
+      <div className="space-y-4">
+        {extraSchema.mode === 'gender-fields' && (
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              Gender
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {(['male', 'female'] as const).map(g => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => s.setStr1(g)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all capitalize ${
+                    (s.str1 === 'female' ? 'female' : 'male') === g
+                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {extraSchema.mode === 'date-offset' && (
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              Start Date
+            </label>
+            <input
+              type="date"
+              value={s.date1}
+              onChange={e => s.setDate1(e.target.value)}
+              className="w-full p-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+            />
+          </div>
+        )}
+        {extraSchema.fields?.map(f => (
+          <NumberInput
+            key={f.key}
+            id={`extra-${id}-${f.key}`}
+            label={f.label}
+            value={s[f.key]}
+            onChange={getSetter(f.key)}
+            prefix={f.prefix}
+            suffix={f.suffix}
+            min={f.min}
+            max={f.max}
+            step={f.step}
+          />
+        ))}
+        {extraSchema.select1Options && (
+          <SelectField
+            id={`extra-${id}-sel1`}
+            label={extraSchema.select1Label || 'Option'}
+            value={s.str1 || extraSchema.select1Options[0].value}
+            onChange={s.setStr1}
+            options={extraSchema.select1Options}
+          />
+        )}
+        {extraSchema.select2Options && (
+          <SelectField
+            id={`extra-${id}-sel2`}
+            label={extraSchema.select2Label || 'Target Option'}
+            value={s.str2 || extraSchema.select2Options[0].value}
+            onChange={s.setStr2}
+            options={extraSchema.select2Options}
+          />
+        )}
+        {(extraSchema.mode === 'dataset' || extraSchema.mode === 'dataset-plus-num') && (
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              {extraSchema.datasetLabel || 'Values (comma separated)'}
+            </label>
+            <textarea
+              rows={3}
+              value={s.datasetText}
+              onChange={e => s.setDatasetText(e.target.value)}
+              className="w-full font-mono text-xs p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // Standard 3-number input (Loan, SIP, Lumpsum, Compound, Break-even, etc.)
   return (
     <div className="space-y-4">
@@ -2013,6 +2184,8 @@ function getInputSuffix(id: string, idx: number): string | undefined {
 }
 
 function getUnitOptions(id: string) {
+  const extraOpts = getExtraUnitOptions(id);
+  if (extraOpts) return extraOpts;
   if (id === 'currency-converter') {
     return CURRENCY_RATES.map(c => ({
       value: c.code,
@@ -2045,12 +2218,7 @@ function getUnitOptions(id: string) {
       { value: 'K', label: 'Kelvin (K)' },
     ];
   }
-  return [
-    { value: 'sqm', label: 'Square Meters' },
-    { value: 'sqft', label: 'Square Feet' },
-    { value: 'acre', label: 'Acres' },
-    { value: 'hectare', label: 'Hectares' },
-  ];
+  return [];
 }
 
 function calculatePercentageOrGeneric(id: string, a: number, b: number, c: number) {

@@ -1,6 +1,13 @@
 export function calculateRentalYield(propertyPrice: number, monthlyRent: number, annualMaintenance: number = 0) {
-  const p = Math.max(1, propertyPrice || 1);
-  const annualRent = (monthlyRent || 0) * 12;
+  const annualRent = Math.max(0, (monthlyRent || 0) * 12);
+  if (!propertyPrice || propertyPrice <= 0) {
+    return {
+      annualRent,
+      grossYieldPercent: 0,
+      netYieldPercent: 0,
+    };
+  }
+  const p = propertyPrice;
   const netAnnualRent = Math.max(0, annualRent - (annualMaintenance || 0));
 
   const grossYield = (annualRent / p) * 100;

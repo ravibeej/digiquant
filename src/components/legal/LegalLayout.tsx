@@ -159,7 +159,7 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-            <span>Platform: <strong>DigiQuant (digiquant.in)</strong> • Discipline: <strong>Software Architecture &amp; Quantitative Systems Engineering</strong></span>
+            <span>Platform: <strong>DigiQuant (digiquant.in)</strong> • Founder &amp; Developer: <strong>Dipesh Kushwaha</strong> (Financial Technology &amp; Quantitative Solutions)</span>
           </div>
         </div>
 

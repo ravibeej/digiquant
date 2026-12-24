@@ -195,7 +195,7 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Professional Engineering & Architecture Leadership Section */}
+      {/* Founder & Creator Section */}
       <section className="p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 dark:from-slate-900 dark:via-slate-900/80 dark:to-indigo-950/20 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -204,13 +204,13 @@ export const AboutPage: React.FC = () => {
             </div>
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold uppercase tracking-wider mb-1">
-                Profession & Engineering Discipline
+                Founder &amp; Developer · Creator of DigiQuant
               </div>
               <h3 className="text-xl font-black text-slate-900 dark:text-white">
-                Software Architect & Quantitative Systems Engineering
+                Dipesh Kushwaha
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Precision Computational Modeling, Mathematical Algorithms & Financial Systems Architecture
+                Financial Technology &amp; Quantitative Solutions
               </p>
             </div>
           </div>
@@ -225,7 +225,7 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-2 border-t border-slate-100 dark:border-slate-800">
-          Engineered, architected, and maintained by a dedicated practice of <strong>Professional Software Architects, Quantitative Engineers, and Applied Mathematics Researchers</strong>. Built with a unified mission to deliver institutional-grade computational accuracy, zero-telemetry client privacy, and sub-millisecond execution for India and global users.
+          Created and maintained by <strong>Dipesh Kushwaha</strong>, Founder &amp; Developer of DigiQuant, focused on <strong>Financial Technology &amp; Quantitative Solutions</strong>. Built to give everyday users, students, and businesses fast, accurate, transparent calculations with 100% client-side privacy.
         </p>
       </section>
 

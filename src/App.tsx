@@ -18,10 +18,13 @@ import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { DisclaimerPage } from './pages/DisclaimerPage';
 import { CompliancePage } from './pages/CompliancePage';
 import { SitemapPage } from './pages/SitemapPage';
+import { GuidesPage } from './pages/GuidesPage';
+import { GuideDetailPage } from './pages/GuideDetailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 import { getCalculatorByRoute } from './registry/searchIndex';
 import { CATEGORIES } from './registry/categories';
+import { getGuideBySlug } from './registry/guides';
 
 const AppRouterContent: React.FC = () => {
   const { currentPath } = useRouter();
@@ -67,6 +70,18 @@ const AppRouterContent: React.FC = () => {
   }
   if (currentPath === '/sitemap' || currentPath === '/sitemap.html') {
     return <SitemapPage />;
+  }
+
+  // 5b. Original SEO Guides hub & article pages
+  if (currentPath === '/guides') {
+    return <GuidesPage />;
+  }
+  if (currentPath.startsWith('/guides/')) {
+    const slug = currentPath.replace('/guides/', '');
+    const guide = getGuideBySlug(slug);
+    if (guide) {
+      return <GuideDetailPage guide={guide} />;
+    }
   }
 
   // 6. Category collection pages (e.g. /categories/finance)

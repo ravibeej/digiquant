@@ -105,6 +105,20 @@ export const Footer: React.FC = () => {
           </h4>
           <ul className="space-y-2 text-xs font-medium">
             <li>
+              <a
+                href="/guides"
+                onClick={e => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    navigate('/guides');
+                  }
+                }}
+                className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              >
+                {language === 'hi' ? 'गाइड्स (20 लेख)' : 'Guides (20 Articles)'}
+              </a>
+            </li>
+            <li>
               <button onClick={() => navigate('/about')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                 {t('nav.about')}
               </button>
@@ -172,22 +186,23 @@ export const Footer: React.FC = () => {
             }}
             className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
           >
-            Sitemap (120 Pages)
+            Sitemap (141 Pages)
           </a>
         </div>
 
-        {/* Professional Engineering Attribution Card */}
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-indigo-400 dark:hover:border-indigo-600 transition-all group">
-          <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center text-[10px] font-black shadow-xs group-hover:scale-105 transition-transform">
+        {/* Founder & Creator Attribution Card */}
+        <div className="flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-indigo-400 dark:hover:border-indigo-600 transition-all group max-w-full">
+          <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center text-[10px] font-black shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
             <Cpu className="w-3 h-3 text-white" />
           </div>
-          <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-slate-500 dark:text-slate-400">Profession:</span>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-center">
             <span className="font-bold text-slate-900 dark:text-white tracking-wide group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-              Software Architect & Quantitative Systems Engineering
+              Dipesh Kushwaha
             </span>
-            <span className="text-indigo-600 dark:text-indigo-400 text-[10px] bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.2 rounded-full font-bold">
-              Precision Team
+            <span className="text-slate-400">•</span>
+            <span className="text-slate-500 dark:text-slate-400">Founder &amp; Developer</span>
+            <span className="text-indigo-600 dark:text-indigo-400 text-[10px] bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 rounded-full font-bold">
+              Creator of DigiQuant
             </span>
           </div>
         </div>

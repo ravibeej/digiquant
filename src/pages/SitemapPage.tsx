@@ -4,6 +4,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { useToast } from '../components/ui/ToastContext';
 import { CATEGORIES } from '../registry/categories';
 import { CALCULATOR_REGISTRY } from '../registry/calculators';
+import { SEO_GUIDES } from '../registry/guides';
 import { getCalculatorsByCategory } from '../registry/searchIndex';
 import { DynamicIcon } from '../components/ui/DynamicIcon';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -36,6 +37,7 @@ const CORE_PAGES: StaticLinkItem[] = [
   { label: 'All Categories (10 Domains)', labelHi: 'सभी श्रेणियां', path: '/categories', description: 'Browse tools across 10 specialized domains' },
   { label: 'Calculator Comparison Hub', labelHi: 'कैलकुलेटर तुलना हब', path: '/compare', description: 'Side-by-side comparison of financial formulas' },
   { label: 'CAGR vs XIRR Comparison', labelHi: 'CAGR बनाम XIRR', path: '/compare/cagr-vs-xirr', description: 'Deep-dive guide comparing CAGR and XIRR returns' },
+  { label: 'Guides Hub (20 Original Guides)', labelHi: '20 उपयोगी गाइड्स', path: '/guides', description: 'Formula-backed guides on SIP, Mutual Funds, Loans, GST, Tax & FD/RD' },
   { label: 'HTML Sitemap', labelHi: 'साइटमैप', path: '/sitemap', description: 'Full index of every DigiQuant URL for users & search engines' },
 ];
 
@@ -78,7 +80,7 @@ export const SitemapPage: React.FC = () => {
     }).filter(sec => sec.items.length > 0 || !normalizedQuery);
   }, [normalizedQuery]);
 
-  const totalIndexedPages = CORE_PAGES.length + 5 + CATEGORIES.length + CALCULATOR_REGISTRY.length;
+  const totalIndexedPages = CORE_PAGES.length + 5 + CATEGORIES.length + CALCULATOR_REGISTRY.length + SEO_GUIDES.length;
   const visibleCalculatorCount = categorySections.reduce((acc, s) => acc + s.items.length, 0);
 
   const origin = 'https://digiquant.in';
@@ -325,6 +327,40 @@ export const SitemapPage: React.FC = () => {
               ))}
             </ul>
           </div>
+        </section>
+      )}
+
+      {/* 20 Original SEO Guides */}
+      {!normalizedQuery && (
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-lg font-black text-slate-900 dark:text-white">
+              {language === 'hi'
+                ? `20 उपयोगी वित्तीय और कैलकुलेशन गाइड्स (${SEO_GUIDES.length})`
+                : `Original Learning Guides (${SEO_GUIDES.length})`}
+            </h2>
+            <a
+              href="/guides"
+              onClick={e => handleInternalClick(e, '/guides')}
+              className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+            >
+              Open Guides Hub
+            </a>
+          </div>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2.5">
+            {SEO_GUIDES.map(g => (
+              <li key={g.slug}>
+                <a
+                  href={`/guides/${g.slug}`}
+                  onClick={e => handleInternalClick(e, `/guides/${g.slug}`)}
+                  className="group flex items-center justify-between gap-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  <span className="truncate">{language === 'hi' ? g.titleHi : g.title}</span>
+                  <ArrowUpRight className="w-3 h-3 shrink-0 text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 transition-colors" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

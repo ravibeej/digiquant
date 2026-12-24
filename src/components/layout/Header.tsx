@@ -76,6 +76,17 @@ export const Header: React.FC = () => {
             >
               {t('nav.comparison')}
             </button>
+            <button
+              id="nav-guides"
+              onClick={() => navigate('/guides')}
+              className={`px-3 py-1.5 rounded-lg transition-colors hover:text-indigo-600 dark:hover:text-indigo-400 ${
+                currentPath === '/guides' || currentPath.startsWith('/guides/')
+                  ? 'text-indigo-600 dark:text-indigo-400 bg-slate-100 dark:bg-slate-900'
+                  : ''
+              }`}
+            >
+              {language === 'hi' ? 'गाइड्स' : 'Guides'}
+            </button>
           </nav>
 
           {/* Action Tools & Search */}
@@ -97,7 +108,7 @@ export const Header: React.FC = () => {
               id="language-toggle"
               onClick={toggleLanguage}
               title="Switch English / हिन्दी"
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5"
+              className="hidden sm:flex px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors items-center gap-1.5"
             >
               <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>{language === 'en' ? 'हिन्दी' : 'English'}</span>
@@ -108,7 +119,7 @@ export const Header: React.FC = () => {
               id="theme-toggle"
               onClick={toggleTheme}
               title="Toggle Theme"
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="hidden sm:block p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
             </button>
@@ -162,6 +173,15 @@ export const Header: React.FC = () => {
               className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900"
             >
               {t('nav.comparison')}
+            </button>
+            <button
+              onClick={() => {
+                navigate('/guides');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900"
+            >
+              {language === 'hi' ? 'गाइड्स (20)' : 'Guides (20)'}
             </button>
 
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">

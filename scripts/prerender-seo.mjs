@@ -87,6 +87,12 @@ function buildOrgNode() {
       height: 512,
     },
     email: CONTACT_EMAIL,
+    founder: {
+      '@type': 'Person',
+      name: 'Dipesh Kushwaha',
+      jobTitle: 'Founder & Developer',
+      description: 'Creator of DigiQuant — Financial Technology & Quantitative Solutions',
+    },
   };
 }
 
@@ -153,10 +159,11 @@ function renderHtmlPage(template, page) {
     /<meta\s+property="og:locale"\s+content="[\s\S]*?"\s*\/?>/i,
     `<meta property="og:locale" content="en_IN" />`
   );
+  const pageImageUrl = page.ogImage || OG_IMAGE_URL;
   html = replaceTag(
     html,
     /<meta\s+property="og:image"\s+content="[\s\S]*?"\s*\/?>/i,
-    `<meta property="og:image" content="${escapeHtml(OG_IMAGE_URL)}" />`
+    `<meta property="og:image" content="${escapeHtml(pageImageUrl)}" />`
   );
   html = replaceTag(
     html,
@@ -181,7 +188,7 @@ function renderHtmlPage(template, page) {
   html = replaceTag(
     html,
     /<meta\s+name="twitter:image"\s+content="[\s\S]*?"\s*\/?>/i,
-    `<meta name="twitter:image" content="${escapeHtml(OG_IMAGE_URL)}" />`
+    `<meta name="twitter:image" content="${escapeHtml(pageImageUrl)}" />`
   );
   html = replaceTag(
     html,
@@ -228,22 +235,40 @@ function writeRouteHtml(distDir, routePath, html) {
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
 }
 
-function generateSitemapXml(coreRoutes, categories, calculators) {
+function generateSitemapXml(coreRoutes, categories, calculators, guides = [], getGuideEnrichment = null, getCalculatorArticleMedia = null) {
   const seen = new Set();
   const entries = [];
 
-  const pushEntry = (routePath, priority, changefreq, lastmod = DEFAULT_LASTMOD) => {
+  const pushEntry = (routePath, priority, changefreq, lastmod = DEFAULT_LASTMOD, images = []) => {
     const clean = routePath === '/' ? '/' : routePath.replace(/\/+$/, '');
     const loc = `${SITE_ORIGIN}${clean}`;
     if (seen.has(loc)) return;
     seen.add(loc);
+    const imgXml = images
+      .filter(img => img && img.src)
+      .map(
+        img =>
+          `<image:image><image:loc>${escapeXml(img.src.startsWith('http') ? img.src : `${SITE_ORIGIN}${img.src}`)}</image:loc>${
+            img.title ? `<image:title>${escapeXml(img.title)}</image:title>` : ''
+          }</image:image>`
+      )
+      .join('');
     entries.push(
-      `  <url><loc>${escapeXml(loc)}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority><changefreq>${changefreq}</changefreq></url>`
+      `  <url><loc>${escapeXml(loc)}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority><changefreq>${changefreq}</changefreq>${imgXml}</url>`
     );
   };
 
   for (const r of coreRoutes) {
     pushEntry(r.path, r.priority, r.changefreq);
+  }
+  for (const g of guides) {
+    const en = getGuideEnrichment ? getGuideEnrichment(g.slug) : null;
+    const imgs = [];
+    if (en?.featuredImage?.src) imgs.push({ src: en.featuredImage.src, title: g.title });
+    if (en?.inArticleImage?.src && en.inArticleImage.src !== en?.featuredImage?.src) {
+      imgs.push({ src: en.inArticleImage.src, title: en.inArticleImage.alt });
+    }
+    pushEntry(`/guides/${g.slug}`, '0.85', 'monthly', en?.lastReviewedDate || g.publishedDate || DEFAULT_LASTMOD, imgs);
   }
   for (const cat of categories) {
     pushEntry(`/categories/${cat.id}`, '0.85', 'weekly');
@@ -259,21 +284,24 @@ function generateSitemapXml(coreRoutes, categories, calculators) {
       : HIGH_PRIORITY_WEEKLY.has(calc.id)
         ? 'weekly'
         : 'monthly';
-    pushEntry(calc.route, priority, changefreq);
+    const media = getCalculatorArticleMedia ? getCalculatorArticleMedia(calc) : null;
+    const imgs = media?.heroPhoto?.src ? [{ src: media.heroPhoto.src, title: calc.name }] : [];
+    pushEntry(calc.route, priority, changefreq, DEFAULT_LASTMOD, imgs);
   }
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entries.join('\n')}\n</urlset>\n`;
 }
 
-function generateLlmsTxt(categories, calcByCategory, totalCalcCount) {
+function generateLlmsTxt(categories, calcByCategory, totalCalcCount, guides = []) {
   const lines = [
     '# DigiQuant',
     '',
-    `> DigiQuant (${SITE_ORIGIN}/) is a free, privacy-first online calculator platform offering ${totalCalcCount} client-side calculators across ${categories.length} categories including Finance, Vehicle & Home Loan EMI, GST, Investments, Mathematics, Health, Unit & Currency Conversion, Date & Time, Everyday Life, Business, Real Estate, and Statistics.`,
+    `> DigiQuant (${SITE_ORIGIN}/) is a free, privacy-first online calculator platform offering ${totalCalcCount} client-side calculators across ${categories.length} categories plus ${guides.length} original formula-backed learning guides on SIP, Mutual Funds, Loans, GST, Income Tax, FD/RD, Compound Interest, and more.`,
     '',
     '## Key Facts',
     '- Website: https://digiquant.in/',
     '- Brand: DigiQuant',
+    '- Founder & Developer: Dipesh Kushwaha (Creator of DigiQuant — Financial Technology & Quantitative Solutions)',
     `- Tagline: ${totalCalcCount} Free Pro Online Calculators`,
     '- Privacy: Calculations execute locally in the user browser without storing personal or financial inputs on a server.',
     '- Currency Converter: Uses live free public exchange rate APIs (ExchangeRate-API with jsDelivr Currency API fallback) and offline reference fallback.',
@@ -285,6 +313,7 @@ function generateLlmsTxt(categories, calcByCategory, totalCalcCount) {
     '- [Home](https://digiquant.in/): Main calculator hub and instant search.',
     '- [All Calculators](https://digiquant.in/calculators): Complete directory of all calculators.',
     '- [Categories](https://digiquant.in/categories): Browse calculators across 10 domains.',
+    `- [Original Guides](https://digiquant.in/guides): ${guides.length} original learning guides with formulas, worked examples, and FAQs.`,
     '- [Comparison Hub](https://digiquant.in/compare): Side-by-side financial comparisons.',
     '- [CAGR vs XIRR](https://digiquant.in/compare/cagr-vs-xirr): Guide comparing CAGR and XIRR returns.',
     '- [HTML Sitemap](https://digiquant.in/sitemap): Complete clickable site index.',
@@ -293,9 +322,18 @@ function generateLlmsTxt(categories, calcByCategory, totalCalcCount) {
     '- [Privacy Policy](https://digiquant.in/privacy): Client-side privacy and cookie disclosures.',
     '- [Terms of Service](https://digiquant.in/terms): Terms of use for digiquant.in.',
     '- [Disclaimer](https://digiquant.in/disclaimer): Informational and estimation disclaimers.',
-    '',
-    '## Calculator Categories & Public URLs',
   ];
+
+  if (guides.length > 0) {
+    lines.push('');
+    lines.push(`## Original Guides (${SITE_ORIGIN}/guides)`);
+    for (const g of guides) {
+      lines.push(`- [${g.title}](${SITE_ORIGIN}/guides/${g.slug}): ${g.metaDescription}`);
+    }
+  }
+
+  lines.push('');
+  lines.push('## Calculator Categories & Public URLs');
 
   for (const cat of categories) {
     const tools = calcByCategory.get(cat.id) || [];
@@ -319,6 +357,10 @@ async function loadRegistries(rootDir) {
     export { CALCULATOR_REGISTRY } from './src/registry/calculators.ts';
     export { CATEGORIES } from './src/registry/categories.ts';
     export { getCalculatorSeo, getCategorySeo } from './src/registry/seo/index.ts';
+    export { getCalculatorGuide } from './src/registry/calculatorGuides.ts';
+    export { getCalculatorArticleMedia } from './src/registry/calculatorArticleMedia.ts';
+    export { SEO_GUIDES } from './src/registry/guides.ts';
+    export { getGuideEnrichment } from './src/registry/guideVisuals.ts';
   `;
 
   await build({
@@ -352,7 +394,8 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
   }
 
   const template = fs.readFileSync(indexHtmlPath, 'utf8');
-  const { CALCULATOR_REGISTRY, CATEGORIES, getCalculatorSeo, getCategorySeo } = await loadRegistries(rootDir);
+  const { CALCULATOR_REGISTRY, CATEGORIES, getCalculatorSeo, getCategorySeo, getCalculatorGuide, getCalculatorArticleMedia, SEO_GUIDES, getGuideEnrichment } = await loadRegistries(rootDir);
+  const publishedGuides = SEO_GUIDES.filter(g => getGuideEnrichment(g.slug)?.status !== 'draft');
 
   const calcByCategory = new Map();
   for (const cat of CATEGORIES) {
@@ -375,6 +418,7 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     { path: '/categories', priority: '0.9', changefreq: 'weekly' },
     { path: '/compare', priority: '0.8', changefreq: 'monthly' },
     { path: '/compare/cagr-vs-xirr', priority: '0.8', changefreq: 'monthly' },
+    { path: '/guides', priority: '0.9', changefreq: 'weekly' },
     { path: '/sitemap', priority: '0.8', changefreq: 'weekly' },
     { path: '/about', priority: '0.6', changefreq: 'monthly' },
     { path: '/compliance', priority: '0.5', changefreq: 'monthly' },
@@ -382,11 +426,11 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
     { path: '/terms', priority: '0.4', changefreq: 'yearly' },
     { path: '/disclaimer', priority: '0.4', changefreq: 'yearly' },
   ];
-  const totalPageCount = coreRoutesMeta.length + totalCatCount + totalCalcCount;
+  const totalPageCount = coreRoutesMeta.length + publishedGuides.length + totalCatCount + totalCalcCount;
 
   // Auto-generate canonical sitemap.xml and llms.txt in both dist/ and public/
-  const sitemapXml = generateSitemapXml(coreRoutesMeta, CATEGORIES, CALCULATOR_REGISTRY);
-  const llmsTxt = generateLlmsTxt(CATEGORIES, calcByCategory, totalCalcCount);
+  const sitemapXml = generateSitemapXml(coreRoutesMeta, CATEGORIES, CALCULATOR_REGISTRY, publishedGuides, getGuideEnrichment, getCalculatorArticleMedia);
+  const llmsTxt = generateLlmsTxt(CATEGORIES, calcByCategory, totalCalcCount, publishedGuides);
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
   fs.writeFileSync(path.join(distDir, 'llms.txt'), llmsTxt, 'utf8');
   if (fs.existsSync(publicDir)) {
@@ -483,18 +527,25 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
       bodyHtml: `<main><h1>CAGR vs XIRR Comparison</h1><p>Compare annualized lump sum growth (CAGR) with irregular cash-flow returns (XIRR) for mutual funds and SIP investments.</p></main>`,
     },
     {
+      path: '/guides',
+      title: `${SEO_GUIDES.length} Original Financial, Loan, Tax & Math Guides | DigiQuant`,
+      description: `Read ${SEO_GUIDES.length} original India-focused guides covering SIP, Mutual Funds, Car Loan EMI, Home Loan, GST, Income Tax, FD & RD, Compound Interest, and more.`,
+      keywords: ['sip investment guide', 'mutual fund guide', 'car loan emi guide', 'home loan guide', 'gst calculation guide', 'income tax guide', 'fd rd guide', 'compound interest guide'],
+      bodyHtml: `<main><h1>${SEO_GUIDES.length} Original Finance, Tax &amp; Calculation Guides</h1><ul>${SEO_GUIDES.map(g => `<li><a href="/guides/${escapeHtml(g.slug)}">${escapeHtml(g.title)}</a> — ${escapeHtml(g.metaDescription)}</li>`).join('')}</ul></main>`,
+    },
+    {
       path: '/sitemap',
-      title: `HTML & XML Sitemap (${totalPageCount} Pages) — All Calculators | DigiQuant`,
-      description: `Complete DigiQuant sitemap listing all ${totalCalcCount} calculators, ${totalCatCount} categories, comparison guides, and legal pages with direct links to sitemap.xml.`,
-      keywords: ['digiquant sitemap', 'calculator sitemap', 'sitemap xml'],
-      bodyHtml: `<main><h1>DigiQuant Complete Sitemap</h1><p>Browse all ${totalPageCount} pages across ${totalCatCount} categories and ${totalCalcCount} calculators.</p><ul>${CALCULATOR_REGISTRY.map(c => `<li><a href="${escapeHtml(c.route)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul></main>`,
+      title: `HTML & XML Sitemap (${totalPageCount} Pages) — All Calculators & Guides | DigiQuant`,
+      description: `Complete DigiQuant sitemap listing all ${totalCalcCount} calculators, ${publishedGuides.length} illustrated guides, ${totalCatCount} categories, comparison pages, and legal pages with direct links to sitemap.xml.`,
+      keywords: ['digiquant sitemap', 'calculator sitemap', 'guides sitemap', 'sitemap xml'],
+      bodyHtml: `<main><h1>DigiQuant Complete Sitemap (${totalPageCount} Pages)</h1><p>Browse all ${totalPageCount} canonical pages across ${totalCatCount} categories, ${publishedGuides.length} illustrated guides, and ${totalCalcCount} online calculators. XML version: <a href="/sitemap.xml">sitemap.xml</a></p><section><h2>Core &amp; Legal Pages</h2><ul>${coreRoutesMeta.map(r => `<li><a href="${escapeHtml(r.path)}">${escapeHtml(r.path === '/' ? 'Home' : r.path)}</a></li>`).join('')}</ul></section><section><h2>Category Hubs (${totalCatCount})</h2><ul>${CATEGORIES.map(cat => `<li><a href="/categories/${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</a></li>`).join('')}</ul></section><section><h2>Illustrated Guides (${publishedGuides.length})</h2><ul>${publishedGuides.map(g => `<li><a href="/guides/${escapeHtml(g.slug)}">${escapeHtml(g.title)}</a></li>`).join('')}</ul></section><section><h2>All Calculators (${totalCalcCount})</h2><ul>${CALCULATOR_REGISTRY.map(c => `<li><a href="${escapeHtml(c.route)}">${escapeHtml(c.name)}</a></li>`).join('')}</ul></section></main>`,
     },
     {
       path: '/about',
       title: 'About Us — DigiQuant Calculator Platform',
       description: `Learn about DigiQuant (digiquant.in): ${totalCalcCount} free high-precision online calculators with 100% client-side privacy, transparent formulas, and instant INR/global results.`,
       keywords: ['about digiquant', 'calculator platform'],
-      bodyHtml: `<main><h1>About DigiQuant</h1><p>${totalCalcCount} free online calculators engineered for accuracy and 100% client-side privacy.</p></main>`,
+      bodyHtml: `<main><h1>About DigiQuant</h1><p>${totalCalcCount} free online calculators engineered for accuracy and 100% client-side privacy.</p><section><h2>Founder &amp; Developer</h2><p><strong>Dipesh Kushwaha</strong> — Creator of DigiQuant, Financial Technology &amp; Quantitative Solutions.</p></section></main>`,
     },
     {
       path: '/compliance',
@@ -682,6 +733,19 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
       ],
     };
 
+    const guide = getCalculatorGuide(calc);
+    const articleMedia = getCalculatorArticleMedia(calc);
+    const calcHeroHtml = `<figure><img src="${escapeHtml(articleMedia.heroPhoto.src)}" alt="${escapeHtml(articleMedia.heroPhoto.alt)}" width="1200" height="675" loading="lazy" /><figcaption>${escapeHtml(articleMedia.heroPhoto.caption)}</figcaption></figure>`;
+    const calcInlineHtml = `<figure><img src="${escapeHtml(articleMedia.inlinePhoto.src)}" alt="${escapeHtml(articleMedia.inlinePhoto.alt)}" width="1200" height="675" loading="lazy" /><figcaption>${escapeHtml(articleMedia.inlinePhoto.caption)}</figcaption></figure>`;
+    const guideHtml =
+      guide
+        ? `<article>${calcHeroHtml}<p>${escapeHtml(articleMedia.introNote)}</p>` +
+          `<section><h2>Formula Behind the ${escapeHtml(calc.name)}</h2><p><strong>${escapeHtml(guide.formula)}</strong></p><p>${escapeHtml(guide.formulaNote)}</p></section>` +
+          `<section><h2>Solved Example: ${escapeHtml(guide.exampleTitle)}</h2><p>${escapeHtml(guide.exampleInputs)}</p><ol>${guide.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol><p><strong>${escapeHtml(guide.exampleResult)}</strong></p></section>` +
+          `${calcInlineHtml}<section><h2>How to Use</h2><ol>${guide.howToUse.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></section>` +
+          `<section><h2>Practical Tip &amp; Common Mistake</h2><p><strong>Tip:</strong> ${escapeHtml(articleMedia.practicalTip)}</p><p><strong>Avoid:</strong> ${escapeHtml(articleMedia.commonMistake)}</p><p>Full Guide: <a href="/guides/${escapeHtml(articleMedia.guideSlug)}">${escapeHtml(articleMedia.guideTitle)}</a></p></section></article>`
+        : '';
+
     const faqHtml =
       seo.faqs && seo.faqs.length > 0
         ? `<section><h2>Frequently Asked Questions</h2>${seo.faqs.map(f => `<article><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></article>`).join('')}</section>`
@@ -693,7 +757,7 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
         ? `<nav aria-label="Related calculators"><h2>Related ${escapeHtml(cat.name)} Calculators</h2><ul>${related.map(r => `<li><a href="${escapeHtml(r.route)}">${escapeHtml(r.name)}</a></li>`).join('')}</ul></nav>`
         : '';
 
-    const bodyHtml = `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="/categories/${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</a> &gt; ${escapeHtml(calc.name)}</nav><h1>${escapeHtml(calc.name)}</h1><p>${escapeHtml(calc.description)}</p><section><h2>${escapeHtml(seo.h2Heading)}</h2><p>${escapeHtml(seo.seoOverview)}</p></section>${faqHtml}${relatedHtml}</main>`;
+    const bodyHtml = `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="/categories/${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</a> &gt; ${escapeHtml(calc.name)}</nav><h1>${escapeHtml(calc.name)}</h1><p>${escapeHtml(calc.description)}</p><section><h2>${escapeHtml(seo.h2Heading)}</h2><p>${escapeHtml(seo.seoOverview)}</p></section>${guideHtml}${faqHtml}${relatedHtml}</main>`;
 
     writeRouteHtml(
       distDir,
@@ -703,6 +767,122 @@ export async function prerenderAllSeoPages(rootDir = process.cwd(), outDir = 'di
         title: seo.title,
         description: seo.description,
         keywords: mergedKeywords,
+        ogImage: `${SITE_ORIGIN}${articleMedia.heroPhoto.src}`,
+        imageAlt: articleMedia.heroPhoto.alt,
+        schema,
+        bodyHtml,
+      })
+    );
+    generatedCount += 1;
+  }
+
+  // 3b. Original SEO Guide Article Pages (published only — quality-review gated)
+  for (const guide of publishedGuides) {
+    const enrichment = getGuideEnrichment(guide.slug);
+    const routePath = `/guides/${guide.slug}`;
+    const allFaqs = [...(guide.faqs || []), ...(enrichment?.extraFaqs || [])];
+    const imageUrl = enrichment?.featuredImage?.src
+      ? `${SITE_ORIGIN}${enrichment.featuredImage.src}`
+      : OG_IMAGE_URL;
+    const imageAlt = enrichment?.featuredImage?.alt || guide.title;
+
+    const schema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildOrgNode(),
+        {
+          '@type': 'Article',
+          '@id': `${SITE_ORIGIN}${routePath}#article`,
+          headline: guide.title,
+          description: guide.metaDescription,
+          datePublished: guide.publishedDate,
+          dateModified: enrichment?.lastReviewedDate || guide.publishedDate,
+          author: { '@id': `${SITE_ORIGIN}/#organization` },
+          publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+          mainEntityOfPage: `${SITE_ORIGIN}${routePath}`,
+          image: {
+            '@type': 'ImageObject',
+            url: imageUrl,
+            width: 1200,
+            height: 675,
+          },
+          inLanguage: ['en-IN', 'hi-IN'],
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_ORIGIN}/guides` },
+            { '@type': 'ListItem', position: 3, name: guide.title, item: `${SITE_ORIGIN}${routePath}` },
+          ],
+        },
+        ...(allFaqs.length > 0
+          ? [
+              {
+                '@type': 'FAQPage',
+                mainEntity: allFaqs.map(faq => ({
+                  '@type': 'Question',
+                  name: faq.q,
+                  acceptedAnswer: { '@type': 'Answer', text: faq.a },
+                })),
+              },
+            ]
+          : []),
+      ],
+    };
+
+    const figureHtml = enrichment?.featuredImage
+      ? `<figure><img src="${escapeHtml(enrichment.featuredImage.src)}" alt="${escapeHtml(enrichment.featuredImage.alt)}" width="${enrichment.featuredImage.width}" height="${enrichment.featuredImage.height}" loading="eager" /><figcaption>${escapeHtml(enrichment.featuredImage.caption)}</figcaption></figure>`
+      : '';
+
+    const tableHtml = enrichment?.comparisonTable
+      ? `<section><h2>${escapeHtml(enrichment.comparisonTable.title)}</h2><p>${escapeHtml(enrichment.comparisonTable.caption)}</p><table><thead><tr>${enrichment.comparisonTable.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${enrichment.comparisonTable.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`
+      : '';
+
+    const inlineGuideFigureHtml = enrichment?.inArticleImage
+      ? `<figure><img src="${escapeHtml(enrichment.inArticleImage.src)}" alt="${escapeHtml(enrichment.inArticleImage.alt)}" width="${enrichment.inArticleImage.width}" height="${enrichment.inArticleImage.height}" loading="lazy" /><figcaption>${escapeHtml(enrichment.inArticleImage.caption)}</figcaption></figure>`
+      : '';
+
+    const sectionsHtml = guide.sections
+      .map(
+        (s, idx) =>
+          `<section><h2>${escapeHtml(s.heading)}</h2><p>${escapeHtml(s.body)}</p>${
+            s.points?.length ? `<ul>${s.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''
+          }</section>${idx === 0 ? inlineGuideFigureHtml : ''}`
+      )
+      .join('');
+
+    const howToHtml = enrichment?.howToUseCalculator
+      ? `<section><h2>How to Use the DigiQuant ${escapeHtml(enrichment.howToUseCalculator.calculatorLabel)}</h2><ol>${enrichment.howToUseCalculator.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('')}</ol><p><a href="/calculators/${escapeHtml(enrichment.howToUseCalculator.calculatorId)}">Open ${escapeHtml(enrichment.howToUseCalculator.calculatorLabel)}</a></p></section>`
+      : '';
+
+    const risksHtml = enrichment?.risksAndLimitations?.length
+      ? `<section><h2>Risks, Limitations &amp; Assumptions</h2><ul>${enrichment.risksAndLimitations.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul></section>`
+      : '';
+
+    const tipsHtml = `<section><h2>Practical Tips &amp; Checklist</h2><ul>${guide.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></section>`;
+    const faqHtml = allFaqs.length
+      ? `<section><h2>Frequently Asked Questions</h2>${allFaqs.map(f => `<article><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></article>`).join('')}</section>`
+      : '';
+    const sourcesHtml = enrichment?.sources?.length
+      ? `<section><h2>Official Sources &amp; References</h2><ul>${enrichment.sources.map(s => `<li><a href="${escapeHtml(s.url)}" rel="noopener noreferrer">${escapeHtml(s.label)}</a></li>`).join('')}</ul><p>${escapeHtml(enrichment.disclaimer)}</p></section>`
+      : '';
+    const relatedCalcHtml = `<nav aria-label="Related calculators"><h2>Related Calculators</h2><ul>${guide.relatedCalculators
+      .map(rc => `<li><a href="/calculators/${escapeHtml(rc.id)}">${escapeHtml(rc.label)}</a></li>`)
+      .join('')}</ul></nav>`;
+
+    const bodyHtml = `<article><nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="/guides">Guides</a> &gt; ${escapeHtml(guide.title)}</nav><p>Last reviewed: ${escapeHtml(enrichment?.lastReviewedDate || guide.publishedDate)}</p><h1>${escapeHtml(guide.title)}</h1><p>${escapeHtml(guide.intro)}</p>${figureHtml}<section><h2>Mathematical Formula</h2><p><strong>${escapeHtml(guide.keyFormula.expression)}</strong></p><p>${escapeHtml(guide.keyFormula.explanation)}</p></section><section><h2>Step-by-Step Worked Example</h2><h3>${escapeHtml(guide.workedExample.title)}</h3><p>${escapeHtml(guide.workedExample.inputs)}</p><p>${escapeHtml(guide.workedExample.calculation)}</p><p><strong>${escapeHtml(guide.workedExample.result)}</strong></p></section>${tableHtml}${sectionsHtml}${howToHtml}${risksHtml}${tipsHtml}${faqHtml}${relatedCalcHtml}${sourcesHtml}</article>`;
+
+    writeRouteHtml(
+      distDir,
+      routePath,
+      renderHtmlPage(template, {
+        path: routePath,
+        title: `${guide.title} | DigiQuant`,
+        description: guide.metaDescription,
+        keywords: guide.keywords,
+        ogImage: imageUrl,
+        imageAlt,
         schema,
         bodyHtml,
       })
