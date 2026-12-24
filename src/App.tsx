@@ -13,6 +13,7 @@ import { CalculatorComparisonHubPage } from './pages/CalculatorComparisonHubPage
 import { CagrXirrComparisonPage } from './pages/CagrXirrComparisonPage';
 import { CalculatorViewPage } from './pages/CalculatorViewPage';
 import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
 import { TermsPage } from './pages/TermsPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { DisclaimerPage } from './pages/DisclaimerPage';
@@ -55,6 +56,9 @@ const AppRouterContent: React.FC = () => {
   // 5. Informational pages
   if (currentPath === '/about') {
     return <AboutPage />;
+  }
+  if (currentPath === '/contact') {
+    return <ContactPage />;
   }
   if (currentPath === '/terms') {
     return <TermsPage />;

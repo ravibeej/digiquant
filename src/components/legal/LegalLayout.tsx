@@ -18,7 +18,7 @@ import {
 import { useToast } from '../ui/ToastContext';
 
 interface LegalLayoutProps {
-  currentTab: 'about' | 'privacy' | 'terms' | 'disclaimer' | 'compliance';
+  currentTab: 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | 'compliance';
   title: string;
   subtitle: string;
   effectiveDate?: string;
@@ -39,6 +39,7 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
 
   const tabs = [
     { id: 'about', label: 'About Us', path: '/about', icon: Info },
+    { id: 'contact', label: 'Contact Us', path: '/contact', icon: Mail },
     { id: 'privacy', label: 'Privacy Policy', path: '/privacy', icon: Lock },
     { id: 'terms', label: 'Terms of Service', path: '/terms', icon: Scale },
     { id: 'disclaimer', label: 'Legal Disclaimer', path: '/disclaimer', icon: AlertTriangle },

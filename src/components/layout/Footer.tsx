@@ -124,6 +124,20 @@ export const Footer: React.FC = () => {
               </button>
             </li>
             <li>
+              <a
+                href="/contact"
+                onClick={e => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    navigate('/contact');
+                  }
+                }}
+                className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              >
+                {t('nav.contact')}
+              </a>
+            </li>
+            <li>
               <button onClick={() => navigate('/privacy')} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                 {t('footer.privacy')}
               </button>
@@ -186,7 +200,7 @@ export const Footer: React.FC = () => {
             }}
             className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
           >
-            Sitemap (141 Pages)
+            Sitemap (142 Pages)
           </a>
         </div>
 

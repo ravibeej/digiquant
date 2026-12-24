@@ -43,6 +43,7 @@ const CORE_PAGES: StaticLinkItem[] = [
 
 const LEGAL_AND_CRAWL_PAGES: StaticLinkItem[] = [
   { label: 'About DigiQuant', labelHi: 'DigiQuant के बारे में', path: '/about', description: 'Mission, engineering architecture & calculation precision standards' },
+  { label: 'Contact Us', labelHi: 'संपर्क करें', path: '/contact', description: 'Reach founder Dipesh Kushwaha for feedback, formula fixes & inquiries' },
   { label: 'Compliance & Legal Hub', labelHi: 'अनुपालन केंद्र', path: '/compliance', description: 'Data privacy, GDPR/DPDP compliance & platform standards' },
   { label: 'Privacy Policy', labelHi: 'गोपनीयता नीति', path: '/privacy', description: '100% client-side zero-storage privacy policy' },
   { label: 'Terms of Service', labelHi: 'सेवा की शर्तें', path: '/terms', description: 'Usage rights, terms, and service guidelines' },
