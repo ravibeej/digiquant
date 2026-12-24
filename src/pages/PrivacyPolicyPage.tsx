@@ -202,10 +202,13 @@ export const PrivacyPolicyPage: React.FC = () => {
             Cookies, Third-Party Services &amp; Advertising Disclosure
           </h2>
           <p>
-            DigiQuant currently operates completely free of third-party display ads. To load fonts and serve the website reliably, your browser may connect to standard third-party infrastructure such as <strong>Google Fonts</strong> and our web hosting/CDN provider.
+            To load fonts and serve the website reliably, your browser connects to standard third-party infrastructure such as <strong>Google Fonts</strong> and our web hosting/CDN provider.
           </p>
           <p>
-            If we enable third-party advertising services (such as <strong>Google AdSense</strong>) or privacy-respecting analytics in the future, those third-party vendors — including Google — may use cookies or web beacons to serve ads based on a user&apos;s prior visits to this website or other websites. You will always be able to opt out of personalized advertising by visiting{' '}
+            DigiQuant uses <strong>Google AdSense</strong> to help keep all 99 calculators and educational guides free. Third-party vendors — including Google — use cookies or web beacons to serve ads based on a user&apos;s prior visits to this website or other websites. Google&apos;s use of advertising cookies enables it and its partners to serve ads based on your visit to DigiQuant and/or other sites on the Internet. Note that calculator inputs entered inside our tools are processed locally in your browser memory and are not sent to us or stored on our servers.
+          </p>
+          <p>
+            You may opt out of personalized advertising at any time by visiting{' '}
             <a
               href="https://adssettings.google.com"
               target="_blank"
@@ -214,7 +217,16 @@ export const PrivacyPolicyPage: React.FC = () => {
             >
               Google Ads Settings
             </a>{' '}
-            or by clearing/disabling cookies in your browser settings.
+            or by clearing/disabling cookies in your browser settings. You can also learn more about how Google uses data from partner sites at{' '}
+            <a
+              href="https://policies.google.com/technologies/partner-sites"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+            >
+              Google Privacy &amp; Terms
+            </a>
+            .
           </p>
         </section>
 
